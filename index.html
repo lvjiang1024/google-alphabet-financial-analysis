@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google / Alphabet 财务分析报告 2004-2025</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root { --teal:#1A73E8; --teal-light:#8AB4F8; --coral:#EA4335; --gold:#FBBC04; --navy:#202124; --slate:#3C4043; --bg:#F5F8F8; --white:#FFF; --text:#1F2937; --text-secondary:#5B6B76; --green:#188038; --red:#C62828; --border:#DCE6E6; }
+  body { font-family:'Noto Sans SC',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+  .hero { background:linear-gradient(135deg,#0B3D91,#1A73E8 55%,#174EA6); color:#fff; padding:60px 0 40px; text-align:center; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle at 30% 50%,rgba(138,180,248,.10) 0%,transparent 50%),radial-gradient(circle at 70% 30%,rgba(251,188,4,.08) 0%,transparent 50%); }
+  .hero h1 { font-size:40px; font-weight:900; letter-spacing:3px; position:relative; z-index:1; background:linear-gradient(180deg,#fff,#8AB4F8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero .sub { color:rgba(255,255,255,.55); font-size:14px; position:relative; z-index:1; margin-top:8px; }
+  .kpi-row { max-width:1100px; margin:-30px auto 0; padding:0 20px; position:relative; z-index:2; display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .kpi-card { background:var(--white); border-radius:14px; padding:22px 18px; box-shadow:0 8px 32px rgba(0,60,64,.12); border:1px solid var(--border); text-align:center; transition:transform .2s; border-top:4px solid var(--teal); }
+  .kpi-card:hover { transform:translateY(-3px); }
+  .kpi-card .label { font-size:12px; color:var(--text-secondary); letter-spacing:1px; }
+  .kpi-card .value { font-size:27px; font-weight:900; color:var(--navy); margin:4px 0; }
+  .kpi-card .unit { font-size:13px; color:var(--text-secondary); font-weight:400; }
+  .kpi-card .change { font-size:12px; margin-top:4px; font-weight:600; }
+  .down { color:var(--red); } .up { color:var(--green); }
+  .nav-bar { max-width:1100px; margin:30px auto 0; padding:0 20px; display:flex; gap:4px; flex-wrap:wrap; justify-content:center; }
+  .nav-bar button { background:var(--white); border:1px solid var(--border); padding:10px 18px; border-radius:10px; cursor:pointer; font-size:13px; font-family:inherit; color:var(--text-secondary); transition:all .2s; }
+  .nav-bar button:hover { border-color:var(--teal); color:var(--navy); }
+  .nav-bar button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .section { display:none; max-width:1100px; margin:0 auto; padding:30px 20px; }
+  .section.active { display:block; }
+  .chart-block { background:var(--white); border-radius:14px; padding:24px; box-shadow:0 4px 20px rgba(0,60,64,.06); border:1px solid var(--border); margin-bottom:20px; }
+  .chart-block h3 { font-size:16px; color:var(--navy); margin-bottom:16px; }
+  .chart-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+  .chart-row.single { grid-template-columns:1fr; }
+  .chart-row canvas { width:100% !important; max-height:380px; }
+  .chart-row.full canvas { max-height:400px; }
+  .data-table { width:100%; border-collapse:separate; border-spacing:0; font-size:12px; }
+  .data-table thead th { background:var(--navy); color:#fff; padding:10px 10px; font-weight:500; font-size:11px; letter-spacing:.5px; text-align:center; position:sticky; top:0; z-index:1; }
+  .data-table thead th:first-child { border-radius:10px 0 0 0; }
+  .data-table thead th:last-child { border-radius:0 10px 0 0; }
+  .data-table tbody td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:center; }
+  .data-table tbody td:first-child { text-align:left; font-weight:600; color:var(--navy); }
+  .data-table tbody tr:hover { background:#EAF1FD; }
+  .table-scroll { max-height:600px; overflow-y:auto; border-radius:10px; }
+  .tag-down { background:#FDE8EC; color:var(--red); padding:2px 6px; border-radius:8px; font-size:10px; font-weight:600; }
+  .tag-up { background:#E6F4EA; color:var(--green); padding:2px 6px; border-radius:8px; font-size:10px; font-weight:600; }
+  .tag-src { background:#E3F2FD; color:#1565C0; padding:2px 6px; border-radius:8px; font-size:10px; }
+  .summary-box { background:linear-gradient(135deg,var(--navy),var(--slate)); color:#fff; border-radius:14px; padding:30px; margin-bottom:20px; }
+  .summary-box h3 { color:var(--teal-light); margin-bottom:12px; font-size:18px; }
+  .summary-box p { color:rgba(255,255,255,.85); font-size:14px; line-height:2; }
+  .summary-box .hl { color:var(--teal-light); font-weight:600; }
+  .stats-grid { max-width:1100px; margin:20px auto 0; padding:0 20px; display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stat-card { background:var(--white); border-radius:10px; padding:16px; text-align:center; border:1px solid var(--border); }
+  .stat-card .n { font-size:24px; font-weight:900; color:var(--navy); }
+  .stat-card .l { font-size:11px; color:var(--text-secondary); }
+  .footer { text-align:center; padding:30px; color:var(--text-secondary); font-size:12px; }
+  @media(max-width:768px){ .kpi-row{grid-template-columns:1fr 1fr;} .chart-row{grid-template-columns:1fr;} .hero h1{font-size:26px;} .stats-grid{grid-template-columns:1fr 1fr;} }
+  @media(max-width:1024px) and (min-width:769px){ .kpi-row{grid-template-columns:repeat(3,1fr);} }
+
+  .mgmt-filters { max-width:1100px; margin:0 auto 20px; padding:0 20px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .mgmt-filter { background:var(--white); border:1px solid var(--border); padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-family:inherit; color:var(--text-secondary); transition:all .2s; }
+  .mgmt-filter:hover { border-color:var(--teal); }
+  .mgmt-filter.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  #mgmt-search { padding:6px 14px; border:1px solid var(--border); border-radius:8px; font-size:12px; font-family:inherit; width:200px; margin-left:auto; }
+  .mgmt-timeline { max-width:1100px; margin:0 auto; padding:0 20px; }
+  .mgmt-year-block { margin-bottom:24px; }
+  .mgmt-year-header { background:linear-gradient(135deg,var(--navy),var(--slate)); color:#fff; padding:14px 20px; border-radius:12px 12px 0 0; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+  .mgmt-year-header .year { font-size:20px; font-weight:700; color:var(--teal-light); }
+  .mgmt-year-header .title { font-size:13px; color:rgba(255,255,255,.7); }
+  .mgmt-year-header .toggle { font-size:18px; transition:transform .2s; }
+  .mgmt-year-body { background:var(--white); border:1px solid var(--border); border-top:none; border-radius:0 0 12px 12px; padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .mgmt-year-body.collapsed { display:none; }
+  .mgmt-dim { padding:12px; border-radius:8px; }
+  .mgmt-dim.highlights { background:#E6F0FD; border-left:3px solid var(--teal); }
+  .mgmt-dim.market { background:#FEF7E0; border-left:3px solid var(--gold); }
+  .mgmt-dim.outlook { background:#E6F4EA; border-left:3px solid var(--green); }
+  .mgmt-dim.risks { background:#FDE8EC; border-left:3px solid var(--red); }
+  .mgmt-dim h4 { font-size:13px; margin-bottom:8px; color:var(--navy); }
+  .mgmt-dim li { font-size:13px; line-height:1.8; color:var(--text); margin-bottom:4px; padding-left:4px; }
+  .mgmt-dim li.hidden { display:none; }
+  .mgmt-dim li.match { background:#FFEB3B40; border-radius:4px; padding:2px 6px; }
+  @media(max-width:768px){ .mgmt-year-body { grid-template-columns:1fr; } .mgmt-filters { flex-direction:column; } #mgmt-search { width:100%; margin-left:0; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Google / Alphabet 财务分析报告</h1>
+  <div class="sub">2004—2025 跨越 22 年上市历程 ｜ SEC 10-K年报 / 10-Q季报（XBRL结构化数据）｜ 生成日期：2026-07-23</div>
+</header>
+
+<div class="kpi-row">
+  <div class="kpi-card"><div class="label">2025年 营业收入</div><div class="value">402.8<span class="unit"> 十亿美元</span></div><div class="change up">↑ 15.1%</div></div>
+  <div class="kpi-card"><div class="label">2025年 净利润(GAAP)</div><div class="value">132.2<span class="unit"> 十亿美元</span></div><div class="change up">↑ 32.0%</div></div>
+  <div class="kpi-card"><div class="label">2025年 经营利润率</div><div class="value">32.0%</div><div class="change" style="color:var(--text-secondary)">GAAP口径，无Non-GAAP调整</div></div>
+  <div class="kpi-card"><div class="label">2025年 总资产</div><div class="value">595.3<span class="unit"> 十亿美元</span></div><div class="change" style="color:var(--text-secondary)">净资产 415.3 十亿美元</div></div>
+  <div class="kpi-card"><div class="label">2025年 ROE（估算）</div><div class="value">35.7%</div><div class="change up">↑ 2.8pp</div></div>
+</div>
+
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="n">22年</div><div class="l">数据跨度（2004上市至今）</div></div>
+  <div class="stat-card"><div class="n">22年</div><div class="l">完整年报数据（GAAP）</div></div>
+  <div class="stat-card"><div class="n">89份</div><div class="l">SEC 10-K/10-Q 原始文件</div></div>
+  <div class="stat-card"><div class="n">126.3倍</div><div class="l">营收增长（2004→2025）</div></div>
+</div>
+
+
+<div class="nav-bar">
+  <button class="active" id="btn-overview">📈 22年全景</button>
+  <button id="btn-core">📊 核心指标</button>
+  <button id="btn-revenue">💼 收入结构</button>
+  <button id="btn-returns">💎 股东回报</button>
+  <button id="btn-growth">🚀 增长分析</button>
+  <button id="btn-quality">💰 利润质量</button>
+  <button id="btn-cashflow">🌊 现金流 &amp; AI资本开支</button>
+  <button id="btn-quarterly">📅 季度追踪</button>
+  <button id="btn-detail">📋 数据明细</button>
+  <button id="btn-mgmt">💬 管理层观点</button>
+</div>
+
+
+<div class="section active" id="sec-overview">
+  <div class="summary-box"><h3>📌 22年增长传奇</h3><p>Google（现Alphabet）自 2004 年8月在纳斯达克上市以来，营业收入从 <span class="hl">31.9 亿美元</span> 增长至 2025 年的 <span class="hl">4,028 亿美元</span>，增长约 <span class="hl">126.3 倍</span>；净利润从 <span class="hl">4.0 亿美元</span> 增长至 <span class="hl">1,322 亿美元</span>。期间经历了2004-2008搜索广告黄金期与金融危机冲击、2006收购YouTube、2011-2012移动化转型与收购摩托罗拉、2015 Alphabet控股重组（Sundar Pichai接任Google CEO）、2018-2019反垄断与治理争议、2020疫情冲击与云业务加速、2022-2023成本管控与Google Cloud首次扭亏为盈、2023-2025生成式AI竞赛驱动的资本开支超级周期。</p></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>营业收入：22年增长曲线（2004—2025，十亿美元）</h3><canvas id="chart_rev22"></canvas></div></div>
+  <div class="chart-row">
+    <div class="chart-block"><h3>营收同比增速（%）</h3><canvas id="chart_revg"></canvas></div>
+    <div class="chart-block"><h3>净利润趋势（2004—2025，十亿美元）</h3><canvas id="chart_profit"></canvas></div>
+  </div>
+</div>
+
+
+<div class="section" id="sec-core">
+  <div class="chart-row"><div class="chart-block"><h3>营业收入（十亿美元）</h3><canvas id="chart_rev_core"></canvas></div><div class="chart-block"><h3>净利润（十亿美元）</h3><canvas id="chart_profit_core"></canvas></div></div>
+  <div class="chart-row"><div class="chart-block"><h3>总资产 vs 股东权益（十亿美元）</h3><canvas id="chart_ae"></canvas></div><div class="chart-block"><h3>股东权益占比 &amp; ROA（%，估算）</h3><canvas id="chart_dar"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-revenue">
+  <div class="summary-box"><h3>📌 收入结构 22 年变迁</h3><p>Google 的收入结构以<span class="hl">广告业务（Google属性网站+Google网络成员网站）</span>为绝对核心，长期占比超过80%；2015年 Alphabet 重组后独立披露 <span class="hl">Other Bets（登月业务）</span>持续投入但收入占比极小；2019年起单列 <span class="hl">Google Cloud</span>，2025年云业务收入占比已提升至约14.6%，成为广告之外增长最快的第二引擎，收入结构正从"广告一柱擎天"走向多元化。注：2004-2011年为"广告收入+其他收入"简单口径；2012-2014年含短暂并表的摩托罗拉移动（后于2014年剥离，本图已按持续经营口径调整）；分部标签历经多次更名（Google web sites→Google properties→Search&amp;other/YouTube ads拆分；Licensing and other revenues→Other revenues→Google subscriptions, platforms, and devices）。</p></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>分部收入堆叠（2004—2025，十亿美元）</h3><canvas id="chart_seg_abs"></canvas></div></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>分部收入占比（2004—2025，%）</h3><canvas id="chart_seg_pct"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-returns">
+  <div class="chart-row"><div class="chart-block"><h3>摊薄每股收益 EPS（美元，已按历次拆股调整为当前口径）</h3><canvas id="chart_eps"></canvas></div><div class="chart-block"><h3>净资产收益率 ROE（%，估算＝净利润/期初期末股东权益均值）</h3><canvas id="chart_roe"></canvas></div></div>
+  <div class="chart-row"><div class="chart-block"><h3>年度股票回购 &amp; 现金分红（十亿美元；分红始于2024年）</h3><canvas id="chart_dps"></canvas></div><div class="chart-block"><h3>ROE vs 净利率 双轴对比（%）</h3><canvas id="chart_roe_npm"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-growth">
+  <div class="chart-row"><div class="chart-block"><h3>营收 &amp; 净利润 同比增速（%）</h3><canvas id="chart_rpg"></canvas></div><div class="chart-block"><h3>毛利率 &amp; 净利率走势（%）</h3><canvas id="chart_margin"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-quality">
+  <div class="summary-box"><h3>📌 利润质量：分部经营利润结构（GAAP口径）</h3><p>Google/Alphabet 不采用Non-GAAP调整口径，本报告以<span class="hl">分部经营利润（Segment Operating Income）</span>替代腾讯报告中的IFRS/Non-GAAP对比，呈现同样重要的"利润质量"叙事：<span class="hl">Google Services（广告+订阅硬件）</span>贡献几乎全部经营利润且利润率极高；<span class="hl">Google Cloud</span> 长期亏损，2023年首次实现全年盈利（+17.2亿美元），2025年经营利润已达139.1亿美元，是过去5年最重要的利润拐点；<span class="hl">Other Bets（登月业务）</span>持续亏损，反映高风险早期投入的性质。</p></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>分部经营利润：Google Services vs Google Cloud vs Other Bets（十亿美元，2013年起）</h3><canvas id="chart_seg_op"></canvas></div></div>
+  <div class="chart-row"><div class="chart-block"><h3>合并经营利润（十亿美元）</h3><canvas id="chart_op"></canvas></div><div class="chart-block"><h3>毛利润（十亿美元）</h3><canvas id="chart_gross"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-cashflow">
+  <div class="summary-box"><h3>📌 现金流与AI资本开支超级周期</h3><p>自由现金流（FCF）＝经营活动现金流－资本开支。<span class="hl">2024年起资本开支跳升至525亿美元、2025年达914亿美元</span>，主要投向AI算力、数据中心与自研芯片（TPU）基础设施——这是当前Alphabet财务叙事的核心变量：尽管Capex高企持续挤压自由现金流增速，但经营现金流创造能力仍在快速增强（2025年经营现金流1,647亿美元）。</p></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>季度自由现金流 &amp; 资本开支（十亿美元）</h3><canvas id="chart_fc_q"></canvas></div></div>
+  <div class="chart-row"><div class="chart-block"><h3>年度自由现金流 vs 净利润（十亿美元）</h3><canvas id="chart_fcf_np"></canvas></div><div class="chart-block"><h3>年度资本开支（十亿美元）</h3><canvas id="chart_capex_fy"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-quarterly">
+  <div class="chart-row single full"><div class="chart-block"><h3>季度营收追踪（2016—2026，十亿美元）</h3><canvas id="chart_q_rev"></canvas></div></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>季度净利润追踪（2016—2026，十亿美元）</h3><canvas id="chart_q_attr"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-detail">
+  <div class="chart-block"><h3>📋 全部年报数据（2004—2025，十亿美元/美元）</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>年份</th><th>营业收入</th><th>毛利润</th><th>经营利润</th><th>净利润</th><th>摊薄EPS(美元)</th><th>总资产</th><th>股东权益</th><th>ROE(估算)</th><th>同比</th></tr></thead><tbody>
+      <tr>
+        <td>2004</td>
+        <td>3.2</td>
+        <td>1.7</td>
+        <td>0.6</td>
+        <td>0.4</td>
+        <td>1.46</td>
+        <td>3.3</td>
+        <td>2.9</td>
+        <td>13.6%</td>
+        <td><span style="color:#999">基准年</span></td>
+      </tr>
+      <tr>
+        <td>2005</td>
+        <td>6.1</td>
+        <td>3.6</td>
+        <td>2.0</td>
+        <td>1.5</td>
+        <td>5.02</td>
+        <td>10.3</td>
+        <td>9.4</td>
+        <td>23.7%</td>
+        <td><span class="tag-up">营收+92.5%</span> <span class="tag-up">净利+267.2%</span></td>
+      </tr>
+      <tr>
+        <td>2006</td>
+        <td>10.6</td>
+        <td>6.4</td>
+        <td>3.5</td>
+        <td>3.1</td>
+        <td>9.94</td>
+        <td>18.5</td>
+        <td>17.0</td>
+        <td>23.3%</td>
+        <td><span class="tag-up">营收+72.8%</span> <span class="tag-up">净利+110.0%</span></td>
+      </tr>
+      <tr>
+        <td>2007</td>
+        <td>16.6</td>
+        <td>9.9</td>
+        <td>5.1</td>
+        <td>4.2</td>
+        <td>13.29</td>
+        <td>25.3</td>
+        <td>22.7</td>
+        <td>21.2%</td>
+        <td><span class="tag-up">营收+56.5%</span> <span class="tag-up">净利+36.6%</span></td>
+      </tr>
+      <tr>
+        <td>2008</td>
+        <td>21.8</td>
+        <td>13.2</td>
+        <td>6.6</td>
+        <td>4.2</td>
+        <td>13.31</td>
+        <td>31.8</td>
+        <td>28.2</td>
+        <td>16.6%</td>
+        <td><span class="tag-up">营收+31.3%</span> <span class="tag-up">净利+0.6%</span></td>
+      </tr>
+      <tr>
+        <td>2009</td>
+        <td>23.7</td>
+        <td>14.8</td>
+        <td>8.3</td>
+        <td>6.5</td>
+        <td>20.41</td>
+        <td>40.5</td>
+        <td>36.0</td>
+        <td>20.3%</td>
+        <td><span class="tag-up">营收+8.5%</span> <span class="tag-up">净利+54.3%</span></td>
+      </tr>
+      <tr>
+        <td>2010</td>
+        <td>29.3</td>
+        <td>18.9</td>
+        <td>10.4</td>
+        <td>8.5</td>
+        <td>26.31</td>
+        <td>57.9</td>
+        <td>46.2</td>
+        <td>20.7%</td>
+        <td><span class="tag-up">营收+24.0%</span> <span class="tag-up">净利+30.4%</span></td>
+      </tr>
+      <tr>
+        <td>2011</td>
+        <td>37.9</td>
+        <td>24.7</td>
+        <td>11.7</td>
+        <td>9.7</td>
+        <td>29.76</td>
+        <td>72.6</td>
+        <td>58.1</td>
+        <td>18.7%</td>
+        <td><span class="tag-up">营收+29.3%</span> <span class="tag-up">净利+14.5%</span></td>
+      </tr>
+      <tr>
+        <td>2012</td>
+        <td>46.0</td>
+        <td>28.9</td>
+        <td>13.8</td>
+        <td>10.7</td>
+        <td>16.16</td>
+        <td>93.8</td>
+        <td>71.6</td>
+        <td>16.6%</td>
+        <td><span class="tag-up">营收+21.5%</span> <span class="tag-up">净利+10.3%</span></td>
+      </tr>
+      <tr>
+        <td>2013</td>
+        <td>55.5</td>
+        <td>33.5</td>
+        <td>15.4</td>
+        <td>12.7</td>
+        <td>18.79</td>
+        <td>110.9</td>
+        <td>87.0</td>
+        <td>16.1%</td>
+        <td><span class="tag-up">营收+20.6%</span> <span class="tag-up">净利+18.6%</span></td>
+      </tr>
+      <tr>
+        <td>2014</td>
+        <td>66.0</td>
+        <td>40.3</td>
+        <td>16.5</td>
+        <td>14.1</td>
+        <td>20.57</td>
+        <td>129.2</td>
+        <td>103.9</td>
+        <td>14.8%</td>
+        <td><span class="tag-up">营收+18.9%</span> <span class="tag-up">净利+11.0%</span></td>
+      </tr>
+      <tr>
+        <td>2015</td>
+        <td>75.0</td>
+        <td>46.8</td>
+        <td>19.4</td>
+        <td>16.3</td>
+        <td>—</td>
+        <td>147.5</td>
+        <td>120.3</td>
+        <td>14.6%</td>
+        <td><span class="tag-up">营收+13.6%</span> <span class="tag-up">净利+15.6%</span></td>
+      </tr>
+      <tr>
+        <td>2016</td>
+        <td>90.3</td>
+        <td>55.1</td>
+        <td>23.7</td>
+        <td>19.5</td>
+        <td>27.85</td>
+        <td>167.5</td>
+        <td>139.0</td>
+        <td>15.0%</td>
+        <td><span class="tag-up">营收+20.4%</span> <span class="tag-up">净利+19.1%</span></td>
+      </tr>
+      <tr>
+        <td>2017</td>
+        <td>110.9</td>
+        <td>65.3</td>
+        <td>26.2</td>
+        <td>12.7</td>
+        <td>18.00</td>
+        <td>197.3</td>
+        <td>152.5</td>
+        <td>8.7%</td>
+        <td><span class="tag-up">营收+22.8%</span> <span class="tag-down">净利-35.0%</span></td>
+      </tr>
+      <tr>
+        <td>2018</td>
+        <td>136.8</td>
+        <td>77.3</td>
+        <td>27.5</td>
+        <td>30.7</td>
+        <td>43.70</td>
+        <td>232.8</td>
+        <td>177.6</td>
+        <td>18.6%</td>
+        <td><span class="tag-up">营收+23.4%</span> <span class="tag-up">净利+142.7%</span></td>
+      </tr>
+      <tr>
+        <td>2019</td>
+        <td>161.9</td>
+        <td>90.0</td>
+        <td>34.2</td>
+        <td>34.3</td>
+        <td>49.16</td>
+        <td>275.9</td>
+        <td>201.4</td>
+        <td>18.1%</td>
+        <td><span class="tag-up">营收+18.3%</span> <span class="tag-up">净利+11.7%</span></td>
+      </tr>
+      <tr>
+        <td>2020</td>
+        <td>182.5</td>
+        <td>97.8</td>
+        <td>41.2</td>
+        <td>40.3</td>
+        <td>2.93</td>
+        <td>319.6</td>
+        <td>222.5</td>
+        <td>19.0%</td>
+        <td><span class="tag-up">营收+12.8%</span> <span class="tag-up">净利+17.3%</span></td>
+      </tr>
+      <tr>
+        <td>2021</td>
+        <td>257.6</td>
+        <td>146.7</td>
+        <td>78.7</td>
+        <td>76.0</td>
+        <td>5.61</td>
+        <td>359.3</td>
+        <td>251.6</td>
+        <td>32.1%</td>
+        <td><span class="tag-up">营收+41.2%</span> <span class="tag-up">净利+88.8%</span></td>
+      </tr>
+      <tr>
+        <td>2022</td>
+        <td>282.8</td>
+        <td>156.6</td>
+        <td>74.8</td>
+        <td>60.0</td>
+        <td>4.56</td>
+        <td>365.3</td>
+        <td>256.1</td>
+        <td>23.6%</td>
+        <td><span class="tag-up">营收+9.8%</span> <span class="tag-down">净利-21.1%</span></td>
+      </tr>
+      <tr>
+        <td>2023</td>
+        <td>307.4</td>
+        <td>174.1</td>
+        <td>84.3</td>
+        <td>73.8</td>
+        <td>5.80</td>
+        <td>402.4</td>
+        <td>283.4</td>
+        <td>27.4%</td>
+        <td><span class="tag-up">营收+8.7%</span> <span class="tag-up">净利+23.0%</span></td>
+      </tr>
+      <tr>
+        <td>2024</td>
+        <td>350.0</td>
+        <td>203.7</td>
+        <td>112.4</td>
+        <td>100.1</td>
+        <td>8.04</td>
+        <td>450.3</td>
+        <td>325.1</td>
+        <td>32.9%</td>
+        <td><span class="tag-up">营收+13.9%</span> <span class="tag-up">净利+35.7%</span></td>
+      </tr>
+      <tr>
+        <td>2025</td>
+        <td>402.8</td>
+        <td>240.3</td>
+        <td>129.0</td>
+        <td>132.2</td>
+        <td>10.81</td>
+        <td>595.3</td>
+        <td>415.3</td>
+        <td>35.7%</td>
+        <td><span class="tag-up">营收+15.1%</span> <span class="tag-up">净利+32.0%</span></td>
+      </tr></tbody></table></div></div>
+  <div class="chart-block"><h3>📋 季度数据（2016—2026，十亿美元）</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>期间</th><th>营收</th><th>经营利润</th><th>净利润</th></tr></thead><tbody><tr><td>2016Q1</td><td>20.3</td><td>5.3</td><td>4.2</td></tr><tr><td>2016Q2</td><td>21.5</td><td>6.0</td><td>4.9</td></tr><tr><td>2016Q3</td><td>22.5</td><td>5.8</td><td>5.1</td></tr><tr><td>2016Q4</td><td>26.1</td><td>6.6</td><td>5.3</td></tr><tr><td>2017Q1</td><td>24.8</td><td>6.6</td><td>5.4</td></tr><tr><td>2017Q2</td><td>26.0</td><td>4.1</td><td>3.5</td></tr><tr><td>2017Q3</td><td>27.8</td><td>7.8</td><td>6.7</td></tr><tr><td>2017Q4</td><td>32.3</td><td>7.7</td><td>-3.0</td></tr><tr><td>2018Q1</td><td>31.1</td><td>7.6</td><td>9.4</td></tr><tr><td>2018Q2</td><td>32.7</td><td>3.0</td><td>3.2</td></tr><tr><td>2018Q3</td><td>33.7</td><td>8.6</td><td>9.2</td></tr><tr><td>2018Q4</td><td>39.3</td><td>8.2</td><td>8.9</td></tr><tr><td>2019Q1</td><td>36.3</td><td>6.6</td><td>6.7</td></tr><tr><td>2019Q2</td><td>38.9</td><td>9.2</td><td>9.9</td></tr><tr><td>2019Q3</td><td>40.5</td><td>9.2</td><td>7.1</td></tr><tr><td>2019Q4</td><td>46.1</td><td>9.3</td><td>10.7</td></tr><tr><td>2020Q1</td><td>41.2</td><td>8.0</td><td>6.8</td></tr><tr><td>2020Q2</td><td>38.3</td><td>6.4</td><td>7.0</td></tr><tr><td>2020Q3</td><td>46.2</td><td>11.2</td><td>11.2</td></tr><tr><td>2020Q4</td><td>56.9</td><td>15.7</td><td>15.2</td></tr><tr><td>2021Q1</td><td>55.3</td><td>16.4</td><td>17.9</td></tr><tr><td>2021Q2</td><td>61.9</td><td>19.4</td><td>18.5</td></tr><tr><td>2021Q3</td><td>65.1</td><td>21.0</td><td>18.9</td></tr><tr><td>2021Q4</td><td>75.3</td><td>21.9</td><td>20.6</td></tr><tr><td>2022Q1</td><td>68.0</td><td>20.1</td><td>16.4</td></tr><tr><td>2022Q2</td><td>69.7</td><td>19.5</td><td>16.0</td></tr><tr><td>2022Q3</td><td>69.1</td><td>17.1</td><td>13.9</td></tr><tr><td>2022Q4</td><td>76.0</td><td>18.2</td><td>13.6</td></tr><tr><td>2023Q1</td><td>69.8</td><td>17.4</td><td>15.1</td></tr><tr><td>2023Q2</td><td>74.6</td><td>21.8</td><td>18.4</td></tr><tr><td>2023Q3</td><td>76.7</td><td>21.3</td><td>19.7</td></tr><tr><td>2023Q4</td><td>86.3</td><td>23.7</td><td>20.7</td></tr><tr><td>2024Q1</td><td>80.5</td><td>25.5</td><td>23.7</td></tr><tr><td>2024Q2</td><td>84.7</td><td>27.4</td><td>23.6</td></tr><tr><td>2024Q3</td><td>88.3</td><td>28.5</td><td>26.3</td></tr><tr><td>2024Q4</td><td>96.5</td><td>31.0</td><td>26.5</td></tr><tr><td>2025Q1</td><td>90.2</td><td>30.6</td><td>34.5</td></tr><tr><td>2025Q2</td><td>96.4</td><td>31.3</td><td>28.2</td></tr><tr><td>2025Q3</td><td>102.3</td><td>31.2</td><td>35.0</td></tr><tr><td>2025Q4</td><td>113.8</td><td>35.9</td><td>34.5</td></tr><tr><td>2026Q1</td><td>109.9</td><td>39.7</td><td>62.6</td></tr><tr><td>2026Q2</td><td>119.8</td><td>40.8</td><td>112.2</td></tr></tbody></table></div></div>
+  <div class="chart-block"><h3>📋 补充指标（2004—2025，十亿美元）</h3><div class="table-scroll"><table class="data-table"><thead><tr><th>年份</th><th>广告收入</th><th>其他/订阅硬件</th><th>Google Cloud</th><th>Other Bets</th><th>FCF</th><th>Capex</th><th>股票回购</th><th>现金分红</th></tr></thead><tbody>
+      <tr>
+        <td>2004</td>
+        <td>3.1</td>
+        <td>0.0</td>
+        <td>—</td>
+        <td>—</td>
+        <td>0.7</td>
+        <td>0.3</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2005</td>
+        <td>6.1</td>
+        <td>0.1</td>
+        <td>—</td>
+        <td>—</td>
+        <td>1.6</td>
+        <td>0.8</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2006</td>
+        <td>10.5</td>
+        <td>0.1</td>
+        <td>—</td>
+        <td>—</td>
+        <td>1.7</td>
+        <td>1.9</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2007</td>
+        <td>16.4</td>
+        <td>0.2</td>
+        <td>—</td>
+        <td>—</td>
+        <td>3.4</td>
+        <td>2.4</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2008</td>
+        <td>21.1</td>
+        <td>0.7</td>
+        <td>—</td>
+        <td>—</td>
+        <td>5.5</td>
+        <td>2.4</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2009</td>
+        <td>22.9</td>
+        <td>0.8</td>
+        <td>—</td>
+        <td>—</td>
+        <td>8.5</td>
+        <td>0.8</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2010</td>
+        <td>28.2</td>
+        <td>1.1</td>
+        <td>—</td>
+        <td>—</td>
+        <td>7.1</td>
+        <td>4.0</td>
+        <td>0.8</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2011</td>
+        <td>36.5</td>
+        <td>1.4</td>
+        <td>—</td>
+        <td>—</td>
+        <td>11.1</td>
+        <td>3.4</td>
+        <td>0.0</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2012</td>
+        <td>43.7</td>
+        <td>2.4</td>
+        <td>—</td>
+        <td>—</td>
+        <td>13.3</td>
+        <td>3.3</td>
+        <td>0.0</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2013</td>
+        <td>50.5</td>
+        <td>5.0</td>
+        <td>—</td>
+        <td>—</td>
+        <td>11.3</td>
+        <td>7.4</td>
+        <td>0.0</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2014</td>
+        <td>59.1</td>
+        <td>6.9</td>
+        <td>—</td>
+        <td>—</td>
+        <td>12.0</td>
+        <td>11.0</td>
+        <td>0.0</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2015</td>
+        <td>67.4</td>
+        <td>7.2</td>
+        <td>—</td>
+        <td>0.4</td>
+        <td>16.6</td>
+        <td>9.9</td>
+        <td>1.8</td>
+        <td>0.0</td>
+      </tr>
+      <tr>
+        <td>2016</td>
+        <td>79.4</td>
+        <td>10.1</td>
+        <td>—</td>
+        <td>0.8</td>
+        <td>25.8</td>
+        <td>10.2</td>
+        <td>3.7</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2017</td>
+        <td>95.4</td>
+        <td>14.3</td>
+        <td>—</td>
+        <td>1.2</td>
+        <td>23.9</td>
+        <td>13.2</td>
+        <td>4.8</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2018</td>
+        <td>116.3</td>
+        <td>19.9</td>
+        <td>—</td>
+        <td>0.6</td>
+        <td>22.8</td>
+        <td>25.1</td>
+        <td>9.1</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2019</td>
+        <td>134.8</td>
+        <td>17.0</td>
+        <td>8.9</td>
+        <td>0.7</td>
+        <td>31.0</td>
+        <td>23.5</td>
+        <td>18.4</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2020</td>
+        <td>146.9</td>
+        <td>21.7</td>
+        <td>13.1</td>
+        <td>0.7</td>
+        <td>42.8</td>
+        <td>22.3</td>
+        <td>31.1</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2021</td>
+        <td>209.5</td>
+        <td>28.0</td>
+        <td>19.2</td>
+        <td>0.8</td>
+        <td>67.0</td>
+        <td>24.6</td>
+        <td>50.3</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2022</td>
+        <td>224.5</td>
+        <td>29.1</td>
+        <td>26.3</td>
+        <td>1.1</td>
+        <td>60.0</td>
+        <td>31.5</td>
+        <td>59.3</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2023</td>
+        <td>237.9</td>
+        <td>34.7</td>
+        <td>33.1</td>
+        <td>1.5</td>
+        <td>69.5</td>
+        <td>32.3</td>
+        <td>61.5</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>2024</td>
+        <td>264.6</td>
+        <td>40.3</td>
+        <td>43.2</td>
+        <td>1.6</td>
+        <td>72.8</td>
+        <td>52.5</td>
+        <td>62.2</td>
+        <td>7.4</td>
+      </tr>
+      <tr>
+        <td>2025</td>
+        <td>294.7</td>
+        <td>48.0</td>
+        <td>58.7</td>
+        <td>1.5</td>
+        <td>73.3</td>
+        <td>91.4</td>
+        <td>45.7</td>
+        <td>10.0</td>
+      </tr></tbody></table></div></div>
+</div>
+
+
+<div class="section" id="sec-mgmt">
+  <div class="summary-box">
+    <h3>📌 管理层观点时间轴</h3>
+    <p>基于历年 SEC 10-K/10-Q <span class="hl">"Management's Discussion and Analysis" / "Letter from our CEO"</span> 原文，从业务亮点、市场环境、展望目标和风险挑战四个维度提炼管理层核心判断。年度覆盖 <span class="hl">2004—2025</span>（关键转折年份深度提炼），季度覆盖 <span class="hl">2022Q1—2026Q2</span>。</p>
+  </div>
+
+  <div class="mgmt-filters">
+    <button class="mgmt-filter active" data-dim="all">全部</button>
+    <button class="mgmt-filter" data-dim="highlights">🔆 业务亮点</button>
+    <button class="mgmt-filter" data-dim="market">📊 市场环境</button>
+    <button class="mgmt-filter" data-dim="outlook">🎯 展望目标</button>
+    <button class="mgmt-filter" data-dim="risks">⚠️ 风险挑战</button>
+    <input type="text" id="mgmt-search" placeholder="🔍 搜索关键词..." />
+  </div>
+
+  <div class="mgmt-timeline" id="mgmt-timeline"></div>
+</div>
+
+<footer class="footer"><p>Google / Alphabet 财务分析报告 ｜ 2004—2025 ｜ AI 辅助生成 ｜ 数据来源：SEC EDGAR 官方 10-K 年报 / 10-Q 季报（XBRL结构化数据 + 原文解析）｜ 仅供参考，不构成投资建议</p></footer>
+<script>
+
+const REV_Y = ["2004", "2005", "2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"];
+const REV_V = [3.189, 6.139, 10.605, 16.594, 21.796, 23.651, 29.321, 37.905, 46.039, 55.519, 66.001, 74.989, 90.272, 110.855, 136.819, 161.857, 182.527, 257.637, 282.836, 307.394, 350.018, 402.836];
+const GROSS_V = [1.732, 3.567, 6.38, 9.945, 13.174, 14.806, 18.904, 24.717, 28.863, 33.526, 40.31, 46.825, 55.134, 65.272, 77.27, 89.961, 97.795, 146.698, 156.633, 174.062, 203.712, 240.301];
+const OP_V = [0.64, 2.017, 3.55, 5.084, 6.632, 8.312, 10.381, 11.742, 13.834, 15.403, 16.496, 19.36, 23.716, 26.178, 27.524, 34.231, 41.224, 78.714, 74.842, 84.293, 112.39, 129.039];
+const NI_V = [0.399, 1.465, 3.077, 4.204, 4.227, 6.52, 8.505, 9.737, 10.737, 12.733, 14.136, 16.348, 19.478, 12.662, 30.736, 34.343, 40.269, 76.033, 59.972, 73.795, 100.118, 132.17];
+const EPS_V = [1.46, 5.02, 9.94, 13.29, 13.31, 20.41, 26.31, 29.76, 16.16, 18.79, 20.57, null, 27.85, 18, 43.7, 49.16, 2.93, 5.61, 4.56, 5.8, 8.04, 10.81];
+const TA_V = [3.313, 10.272, 18.473, 25.336, 31.768, 40.497, 57.851, 72.574, 93.798, 110.92, 129.187, 147.461, 167.497, 197.295, 232.792, 275.909, 319.616, 359.268, 365.264, 402.392, 450.256, 595.281];
+const NA_V = [2.929, 9.419, 17.04, 22.69, 28.239, 36.004, 46.241, 58.145, 71.57, 86.977, 103.86, 120.331, 139.036, 152.502, 177.628, 201.442, 222.544, 251.635, 256.144, 283.379, 325.084, 415.265];
+const ROE_V = [13.6, 23.7, 23.3, 21.2, 16.6, 20.3, 20.7, 18.7, 16.6, 16.1, 14.8, 14.6, 15, 8.7, 18.6, 18.1, 19, 32.1, 23.6, 27.4, 32.9, 35.7];
+const ROA_V = [12, 14.3, 16.7, 16.6, 13.3, 16.1, 14.7, 13.4, 11.4, 11.5, 10.9, 11.1, 11.6, 6.4, 13.2, 12.4, 12.6, 21.2, 16.4, 18.3, 22.2, 22.2];
+const REV_G = [null, 92.5, 72.8, 56.5, 31.3, 8.5, 24, 29.3, 21.5, 20.6, 18.9, 13.6, 20.4, 22.8, 23.4, 18.3, 12.8, 41.2, 9.8, 8.7, 13.9, 15.1];
+const NI_G = [null, 267.2, 110, 36.6, 0.6, 54.3, 30.4, 14.5, 10.3, 18.6, 11, 15.6, 19.1, -35, 142.7, 11.7, 17.3, 88.8, -21.1, 23, 35.7, 32];
+const GROSS_MARGIN = [54.3, 58.1, 60.2, 59.9, 60.4, 62.6, 64.5, 65.2, 62.7, 60.4, 61.1, 62.4, 61.1, 58.9, 56.5, 55.6, 53.6, 56.9, 55.4, 56.6, 58.2, 59.7];
+const OP_MARGIN = [20.1, 32.9, 33.5, 30.6, 30.4, 35.1, 35.4, 31, 30, 27.7, 25, 25.8, 26.3, 23.6, 20.1, 21.1, 22.6, 30.6, 26.5, 27.4, 32.1, 32];
+const NET_MARGIN = [12.5, 23.9, 29, 25.3, 19.4, 27.6, 29, 25.7, 23.3, 22.9, 21.4, 21.8, 21.6, 11.4, 22.5, 21.2, 22.1, 29.5, 21.2, 24, 28.6, 32.8];
+const FCF_FY = [0.658, 1.621, 1.678, 3.373, 5.494, 8.506, 7.063, 11.127, 13.346, 11.301, 12.01, 16.622, 25.824, 23.907, 22.832, 30.972, 42.843, 67.012, 60.01, 69.495, 72.764, 73.266];
+const CAPEX_FY = [0.319, 0.838, 1.903, 2.403, 2.358, 0.81, 4.018, 3.438, 3.273, 7.358, 11.014, 9.95, 10.212, 13.184, 25.139, 23.548, 22.281, 24.64, 31.485, 32.251, 52.535, 91.447];
+const BUYBACK_FY = [null, null, null, null, null, null, 0.801, 0, 0, 0, 0, 1.78, 3.693, 4.846, 9.075, 18.396, 31.149, 50.274, 59.296, 61.504, 62.222, 45.709];
+const DIV_FY = [null, null, null, null, null, null, null, null, null, 0, 0, 0.047, 0, 0, null, null, null, null, 0, 0, 7.363, 10.049];
+const EQUITY_RATIO = [88.4, 91.7, 92.2, 89.6, 88.9, 88.9, 79.9, 80.1, 76.3, 78.4, 80.4, 81.6, 83, 77.3, 76.3, 73, 69.6, 70, 70.1, 70.4, 72.2, 69.8];
+
+const SEG_ADV = [3.143, 6.065, 10.493, 16.413, 21.128, 22.889, 28.236, 36.531, 43.686, 50.547, 59.056, 67.39, 79.383, 95.375, 116.318, 134.811, 146.924, 209.497, 224.473, 237.855, 264.59, 294.691];
+const SEG_OTHER = [0.046, 0.074, 0.112, 0.181, 0.667, 0.762, 1.085, 1.374, 2.353, 4.972, 6.945, 7.151, 10.08, 14.277, 19.906, 17.014, 21.711, 28.032, 29.055, 34.688, 40.34, 48.03];
+const SEG_CLOUD = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 8.918, 13.059, 19.206, 26.28, 33.088, 43.229, 58.705];
+const SEG_BETS = [null, null, null, null, null, null, null, null, null, null, null, 0.448, 0.809, 1.203, 0.595, 0.659, 0.657, 0.753, 1.068, 1.527, 1.648, 1.537];
+const SEG_ADV_PCT = [98.6, 98.8, 98.9, 98.9, 96.9, 96.8, 96.3, 96.4, 94.9, 91, 89.5, 89.9, 87.9, 86, 85, 83.3, 80.5, 81.3, 79.4, 77.4, 75.6, 73.2];
+const SEG_OTHER_PCT = [1.4, 1.2, 1.1, 1.1, 3.1, 3.2, 3.7, 3.6, 5.1, 9, 10.5, 9.5, 11.2, 12.9, 14.5, 10.5, 11.9, 10.9, 10.3, 11.3, 11.5, 11.9];
+const SEG_CLOUD_PCT = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 5.5, 7.2, 7.5, 9.3, 10.8, 12.4, 14.6];
+const SEG_BETS_PCT = [null, null, null, null, null, null, null, null, null, null, null, 0.6, 0.9, 1.1, 0.4, 0.4, 0.4, 0.3, 0.4, 0.5, 0.5, 0.4];
+const SEG_OP_SERVICES = [null, null, null, null, null, null, null, null, null, 16.26, 19.011, 23.425, 27.892, 32.908, 36.517, 41.673, 54.606, 91.855, 86.572, 95.858, 121.263, 139.404];
+const SEG_OP_CLOUD = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, -5.607, -3.099, -2.968, 1.716, 6.112, 13.91];
+const SEG_OP_BETS = [null, null, null, null, null, null, null, null, null, -0.527, -1.942, -3.567, -3.578, -3.355, -3.358, -4.824, -4.476, -5.281, -6.083, -4.095, -4.444, -7.515];
+
+const Q_LABELS = ["2016Q1", "2016Q2", "2016Q3", "2016Q4", "2017Q1", "2017Q2", "2017Q3", "2017Q4", "2018Q1", "2018Q2", "2018Q3", "2018Q4", "2019Q1", "2019Q2", "2019Q3", "2019Q4", "2020Q1", "2020Q2", "2020Q3", "2020Q4", "2021Q1", "2021Q2", "2021Q3", "2021Q4", "2022Q1", "2022Q2", "2022Q3", "2022Q4", "2023Q1", "2023Q2", "2023Q3", "2023Q4", "2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2"];
+const Q_REV = [20.257, 21.5, 22.451, 26.064, 24.75, 26.01, 27.772, 32.323, 31.146, 32.657, 33.74, 39.276, 36.339, 38.944, 40.499, 46.075, 41.159, 38.297, 46.173, 56.898, 55.314, 61.88, 65.118, 75.325, 68.011, 69.685, 69.092, 76.048, 69.787, 74.604, 76.693, 86.31, 80.539, 84.742, 88.268, 96.469, 90.234, 96.428, 102.346, 113.828, 109.896, 119.796];
+const Q_NI = [4.207, 4.877, 5.061, 5.333, 5.426, 3.524, 6.732, -3.02, 9.401, 3.195, 9.192, 8.948, 6.657, 9.947, 7.068, 10.671, 6.836, 6.959, 11.247, 15.227, 17.93, 18.525, 18.936, 20.642, 16.436, 16.002, 13.91, 13.624, 15.051, 18.368, 19.689, 20.687, 23.662, 23.619, 26.301, 26.536, 34.54, 28.196, 34.979, 34.455, 62.578, 112.193];
+const Q_OP = [5.342, 5.968, 5.767, 6.639, 6.568, 4.132, 7.782, 7.696, 7.633, 3.045, 8.625, 8.221, 6.608, 9.18, 9.177, 9.266, 7.977, 6.383, 11.213, 15.651, 16.437, 19.361, 21.031, 21.885, 20.094, 19.453, 17.135, 18.16, 17.415, 21.838, 21.343, 23.697, 25.472, 27.425, 28.521, 30.972, 30.606, 31.271, 31.228, 35.934, 39.696, 40.77];
+const FC_LABELS = ["2016Q1", "2016Q2", "2016Q3", "2016Q4", "2017Q1", "2017Q2", "2017Q3", "2017Q4", "2018Q1", "2018Q2", "2018Q3", "2018Q4", "2019Q1", "2019Q2", "2019Q3", "2019Q4", "2020Q1", "2020Q2", "2020Q3", "2020Q4", "2021Q1", "2021Q2", "2021Q3", "2021Q4", "2022Q1", "2022Q2", "2022Q3", "2022Q4", "2023Q1", "2023Q2", "2023Q3", "2023Q4", "2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2"];
+const FC_FCF = [5.214, 6.984, 7.291, 6.335, 7.04, 4.572, 6.334, 5.961, 4.343, 4.655, 7.928, 5.906, 7.362, 6.501, 8.734, 8.375, 5.446, 8.602, 11.597, 17.198, 13.347, 16.394, 18.72, 18.551, 15.32, 12.594, 16.077, 16.019, 17.22, 21.778, 22.601, 7.896, 16.836, 13.454, 17.637, 24.837, 18.953, 5.301, 24.461, 24.551, 10.116, -5.855];
+const FC_CAPEX = [2.444, 2.136, 2.554, 3.078, 2.508, 2.831, 3.538, 4.307, 7.299, 5.477, 5.282, 7.081, 4.638, 6.126, 6.732, 6.052, 6.005, 5.391, 5.406, 5.479, 5.942, 5.496, 6.819, 6.383, 9.786, 6.828, 7.276, 7.595, 6.289, 6.888, 8.055, 11.019, 12.012, 13.186, 13.061, 14.276, 17.197, 22.446, 23.953, 27.851, 35.674, 44.924];
+
+var C = ['#1A73E8','#EA4335','#202124','#8AB4F8','#9467bd','#34A853','#FBBC04','#fd79a8'];
+var cr = {};
+
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.nav-bar button').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('sec-' + id).classList.add('active');
+  document.getElementById('btn-' + id).classList.add('active');
+  if (!cr[id]) { cr[id] = true;
+    var f = { overview: initOverview, core: initCore, revenue: initRevenue, returns: initReturns, growth: initGrowth, quality: initQuality, cashflow: initCashflow, quarterly: initQuarterly, mgmt: initMgmtTimeline };
+    if (f[id]) f[id]();
+  }
+}
+
+['overview','core','revenue','returns','growth','quality','cashflow','quarterly','detail','mgmt'].forEach(function(id) {
+  document.getElementById('btn-' + id).addEventListener('click', function() { showTab(id); });
+});
+
+function initOverview() {
+  new Chart(document.getElementById('chart_rev22'), { type: 'line',
+    data: { labels: REV_Y, datasets: [{ label: '营业收入(十亿美元)', data: REV_V, borderColor: C[0], backgroundColor: C[0] + '15', fill: true, tension: 0.2, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { title: { display: true, text: '十亿美元' } } } }
+  });
+  new Chart(document.getElementById('chart_revg'), { type: 'bar',
+    data: { labels: REV_Y.slice(1), datasets: [{ label: '营收增速%', data: REV_G.slice(1), backgroundColor: REV_G.slice(1).map(function(v) { return v >= 0 ? C[0] + '99' : C[1] + '99'; }) }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { title: { display: true, text: '增长率%' } } } }
+  });
+  new Chart(document.getElementById('chart_profit'), { type: 'line',
+    data: { labels: REV_Y, datasets: [{ label: '净利润(十亿美元)', data: NI_V, borderColor: C[1], backgroundColor: C[1] + '15', fill: true, tension: 0.3, pointRadius: 3, borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { title: { display: true, text: '十亿美元' } } } }
+  });
+}
+
+function initCore() {
+  new Chart(document.getElementById('chart_rev_core'), { type: 'line',
+    data: { labels: REV_Y, datasets: [{ label: '营业收入(十亿美元)', data: REV_V, borderColor: C[0], backgroundColor: C[0] + '15', fill: true, tension: 0.3, pointRadius: 3, borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chart_profit_core'), { type: 'line',
+    data: { labels: REV_Y, datasets: [{ label: '净利润(十亿美元)', data: NI_V, borderColor: C[1], backgroundColor: C[1] + '15', fill: true, tension: 0.3, pointRadius: 3, borderWidth: 2 }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chart_ae'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [{ label: '总资产', data: TA_V, backgroundColor: C[2] + '99' },{ label: '股东权益', data: NA_V, backgroundColor: C[3] + '99' }] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+  });
+  new Chart(document.getElementById('chart_dar'), { type: 'line',
+    data: { labels: REV_Y, datasets: [
+      { label: '股东权益占比%', data: EQUITY_RATIO, borderColor: C[0], tension: 0.3, pointRadius: 3, fill: false, borderWidth: 2 },
+      { label: 'ROA%（净利润/总资产均值）', data: ROA_V, borderColor: C[1], tension: 0.3, pointRadius: 3, fill: false, borderWidth: 2, borderDash: [5,5] }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+  });
+}
+
+function initRevenue() {
+  var segDs = [
+    { label: '广告（Search+Network+YouTube ads）', data: SEG_ADV, backgroundColor: C[0] + 'CC' },
+    { label: '其他（订阅/硬件/Play）', data: SEG_OTHER, backgroundColor: C[6] + 'CC' },
+    { label: 'Google Cloud', data: SEG_CLOUD, backgroundColor: C[5] + 'CC' },
+    { label: 'Other Bets', data: SEG_BETS, backgroundColor: '#9467bdCC' }
+  ];
+  new Chart(document.getElementById('chart_seg_abs'), { type: 'bar',
+    data: { labels: REV_Y, datasets: segDs },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: '十亿美元' } } } }
+  });
+  var segPctDs = [
+    { label: '广告', data: SEG_ADV_PCT, backgroundColor: C[0] + 'CC' },
+    { label: '其他（订阅/硬件/Play）', data: SEG_OTHER_PCT, backgroundColor: C[6] + 'CC' },
+    { label: 'Google Cloud', data: SEG_CLOUD_PCT, backgroundColor: C[5] + 'CC' },
+    { label: 'Other Bets', data: SEG_BETS_PCT, backgroundColor: '#9467bdCC' }
+  ];
+  new Chart(document.getElementById('chart_seg_pct'), { type: 'bar',
+    data: { labels: REV_Y, datasets: segPctDs },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: true }, y: { stacked: true, max: 100, title: { display: true, text: '%' } } } }
+  });
+}
+
+function initCashflow() {
+  new Chart(document.getElementById('chart_fc_q'), { type: 'bar',
+    data: { labels: FC_LABELS, datasets: [
+      { label: '自由现金流(十亿美元)', data: FC_FCF, backgroundColor: C[0] + '99' },
+      { label: '资本开支(十亿美元)', data: FC_CAPEX, backgroundColor: C[1] + '99' }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { x: { ticks: { maxRotation: 90, minRotation: 60, font: { size: 9 } } } } }
+  });
+  new Chart(document.getElementById('chart_fcf_np'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [
+      { label: '年度FCF(十亿美元)', data: FCF_FY, backgroundColor: C[0] + '99' },
+      { label: '净利润(十亿美元)', data: NI_V, type: 'line', borderColor: C[1], tension: 0.3, pointRadius: 3, borderWidth: 2 }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+  });
+  new Chart(document.getElementById('chart_capex_fy'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [{ label: '资本开支(十亿美元)', data: CAPEX_FY, backgroundColor: C[1] + '99' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+function initGrowth() {
+  new Chart(document.getElementById('chart_rpg'), { type: 'bar',
+    data: { labels: REV_Y.slice(1), datasets: [{ label: '营收增速%', data: REV_G.slice(1), backgroundColor: C[0] + '99' },{ label: '净利润增速%', data: NI_G.slice(1), backgroundColor: C[1] + '99' }] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+  });
+  new Chart(document.getElementById('chart_margin'), { type: 'line',
+    data: { labels: REV_Y, datasets: [
+      { label: '毛利率%', data: GROSS_MARGIN, borderColor: C[3], tension: 0.3, pointRadius: 3, borderWidth: 2 },
+      { label: '净利率%', data: NET_MARGIN, borderColor: C[1], tension: 0.3, pointRadius: 3, borderWidth: 2, borderDash: [5,5] }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+  });
+}
+
+function initReturns() {
+  new Chart(document.getElementById('chart_eps'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [{ label: 'EPS(美元)', data: EPS_V, backgroundColor: C[4] + '99' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chart_roe'), { type: 'line',
+    data: { labels: REV_Y, datasets: [{ label: 'ROE%', data: ROE_V, borderColor: C[1], backgroundColor: C[1] + '15', fill: true, tension: 0.3, pointRadius: 3, borderWidth: 3 }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chart_dps'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [
+      { label: '股票回购(十亿美元)', data: BUYBACK_FY, backgroundColor: C[3] + 'CC' },
+      { label: '现金分红(十亿美元)', data: DIV_FY, backgroundColor: C[6] + 'CC' }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { x: { stacked: true }, y: { stacked: true } } }
+  });
+  new Chart(document.getElementById('chart_roe_npm'), { type: 'line',
+    data: { labels: REV_Y, datasets: [
+      { label: 'ROE%', data: ROE_V, borderColor: C[1], tension: 0.3, pointRadius: 4, borderWidth: 3, yAxisID: 'y' },
+      { label: '净利率%', data: NET_MARGIN, borderColor: C[0], tension: 0.3, pointRadius: 4, borderWidth: 2, yAxisID: 'y1', borderDash: [5,5] }
+    ] },
+    options: { responsive: true, scales: { y: { type: 'linear', position: 'left', title: { display: true, text: 'ROE%' } }, y1: { type: 'linear', position: 'right', title: { display: true, text: '净利率%' }, grid: { drawOnChartArea: false } } }, plugins: { legend: { position: 'top' } } }
+  });
+}
+
+function initQuality() {
+  new Chart(document.getElementById('chart_seg_op'), { type: 'line',
+    data: { labels: REV_Y, datasets: [
+      { label: 'Google Services经营利润(十亿美元)', data: SEG_OP_SERVICES, borderColor: C[0], tension: 0.3, pointRadius: 3, borderWidth: 3, spanGaps: true },
+      { label: 'Google Cloud经营利润(十亿美元)', data: SEG_OP_CLOUD, borderColor: C[5], tension: 0.3, pointRadius: 3, borderWidth: 2, spanGaps: true },
+      { label: 'Other Bets经营亏损(十亿美元)', data: SEG_OP_BETS, borderColor: C[1], tension: 0.3, pointRadius: 3, borderWidth: 2, borderDash: [5,5], spanGaps: true }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: '十亿美元' } } } }
+  });
+  new Chart(document.getElementById('chart_op'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [{ label: '经营利润(十亿美元)', data: OP_V, backgroundColor: C[2] + '99' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('chart_gross'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [{ label: '毛利润(十亿美元)', data: GROSS_V, backgroundColor: C[3] + '99' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+function initQuarterly() {
+  new Chart(document.getElementById('chart_q_rev'), { type: 'bar',
+    data: { labels: Q_LABELS, datasets: [{ label: '季度营收(十亿美元)', data: Q_REV, backgroundColor: C[0] + '99' }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxRotation: 90, minRotation: 60, font: { size: 9 } } } } }
+  });
+  new Chart(document.getElementById('chart_q_attr'), { type: 'bar',
+    data: { labels: Q_LABELS, datasets: [{ label: '季度净利润(十亿美元)', data: Q_NI, backgroundColor: Q_NI.map(function(v) { return (v===null||v>=0) ? C[1]+'99' : '#C6282899'; }) }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxRotation: 90, minRotation: 60, font: { size: 9 } } } } }
+  });
+}
+
+var MGMT = {"2004": {"highlights": ["2004年营收达31.9亿美元，较2003年的14.7亿美元大幅增长，广告收入占比升至99%", "全职员工从2003年底的1,628人增长到2004年底的3,021人，公司规模快速扩张", "国际市场收入占比从2002年的22%提升到2003年的29%、2004年的34%，海外扩张成效显著", "第四季度环比营收增长28.0%，高于第三季度15.1%的环比增速，体现旺季效应", "AdSense for content、AdSense for search相继于2002-2003年推出，并与AOL Europe达成重要联盟协议"], "market": ["广告收入增长主要来自付费点击数和展示广告数量增加，而非单次点击费用的提升", "互联网使用存在季节性，夏季通常放缓，第四季度商业查询显著增加，带来收入季节性波动", "公司认为搜索结果与广告的相关性、质量是决定广告项目成功与否的关键因素", "Google Network会员网站的广告收入增速接近甚至一度超过自有网站，反映联盟广告生态扩张"], "outlook": ["预计2005年资产及设备投资将超过5亿美元，用于IT基础设施等以支撑运营增长", "预计从2005年起有效税率将显著低于2004年的39%，主要因爱尔兰子公司利润占比上升", "预计成本与费用增速在2005年及以后可能超过营收增速（不含股权激励费用）", "预计公司网站的广告收入增速将持续快于Google Network会员网站的增速"], "risks": ["管理层明确表示2004年第四季度的环比营收增速在未来不具有可持续性", "营收增长率总体呈长期下降趋势，管理层认为这是竞争加剧和收入基数提高的必然结果", "为提升广告相关性而采取的措施（如剔除低点击率广告）可能在短期内损害广告收入", "有效税率能否如期下降存在不确定性，取决于爱尔兰子公司利润占比是否达到预期水平", "管理层坦承业务快速扩张带来的组织管理挑战，'我们可能无法有效管理这种增长'"]}, "2005": {"highlights": ["全职员工从2004年底3,021人增长到2005年底5,680人，资本开支从3.19亿美元跃升至8.38亿美元", "国际收入占比从2004年的34%提升到2005年的39%，国际化进展持续", "第三季度推出Google Publication Ads Program，将AdWords广告拓展到会员杂志出版物", "第二季度推出AdWords按展示付费（cost-per-impression）新计价模式"], "market": ["营收增长率长期呈下降趋势，管理层认为这是竞争加剧和收入基数抬高的必然结果", "互联网使用具有季节性，夏季放缓、第四季度商业查询显著增加，持续影响季度环比增速", "网站自有广告收入增速自2004年二季度起持续超过Google Network会员网站，预计将延续"], "outlook": ["预计2006年物业及设备投资将显著高于2005年，业务持续扩张需要更大基础设施投入", "预计2006年有效税率将降至约30%，低于2005年的31.6%，主要因爱尔兰子公司利润占比提升", "国际市场投资将持续，但不保证国际收入占比在2006年及以后继续提升"], "risks": ["管理层再次强调'我们可能无法有效管理这种增长'，指出组织和系统扩张的管理挑战", "为提升广告相关性采取的措施（如剔除低点击率广告）可能短期内拖累广告收入", "有效税率下降的预期依赖爱尔兰子公司利润占比假设，若不及预期税率将高于预测"]}, "2006": {"highlights": ["2006年10月以3,217,560股A类普通股完成对YouTube, Inc.的收购，大举布局在线视频", "2月完成对dMarc Broadcasting（音频广告）的收购，广告分发渠道从网页拓展到广播和视频", "全职员工从2005年底5,680人增至2006年底10,674人，资本开支从8.38亿美元增至19.03亿美元", "自有网站广告收入占比升至60%，持续超过Google Network会员网站的增长", "国际收入占比从2005年的39%提升到2006年的43%"], "market": ["管理层将YouTube和dMarc收购定位为拓宽广告主的媒体分发选项，并开始测试移动搜索广告位", "同时在测试杂志、报纸等平面媒体广告投放，探索广告库存从网页向新媒体延伸", "营收增长率长期呈下降趋势，管理层认为是竞争加剧和收入基数抬高所致"], "outlook": ["预计2007年将继续大幅投入资本开支，包括IT基础设施和公司物业建设", "预计2007年成本费用增速可能超过营收增速，主要因流量获取成本和数据中心成本上升", "预计2007年有效税率将维持在30%或以下"], "risks": ["管理层坦言随着组织规模扩大，'我们可能日益难以维持企业文化中的有益部分'，进而影响创新和团队协作", "流量获取成本占广告收入比例未来可能上升，尤其对于承诺最低收入分成保证的会员", "管理层提示dMarc和YouTube等收购的整合与协同效益存在不确定性"]}, "2007": {"highlights": ["全职员工从2006年底10,674人增至2007年底16,805人，持续大规模招聘", "国际收入占比从2006年的43%提升到2007年的48%，接近半壁江山", "2007年4月推出员工可转让股票期权（TSO）项目，当年计提约9,500万美元修改费用", "持续通过并购增强工程技术与产品能力，收购活动被视为常态化战略手段"], "market": ["营收增长率长期呈下降趋势，竞争加剧和基数抬高被视为主因", "管理层继续为提升广告相关性清理低质量流量和无效点击，可能短期拖累广告收入"], "outlook": ["预计2008年成本费用增速将超过营收增速，主要因流量获取成本、数据中心成本上升", "预计TSO项目将在2011年二季度前继续产生约1.34亿美元的额外股权激励费用", "自有网站广告收入增速预计将持续超过Google Network会员网站"], "risks": ["流量获取成本占广告收入比例可能上升，尤其是承诺最低收入分成保证的会员网络", "管理层提示Google Checkout等新产品的推广需要持续投入但采用效果存在不确定性"]}, "2008": {"highlights": ["2008年一季度完成对DoubleClick的收购，切入在线广告投放和管理服务领域", "全职员工从2007年底16,805人增至2008年底20,222人，增速较此前年份明显放缓", "管理层表示'近期已努力改善招聘纪律并更好地管控费用增长'，主动开始控制成本", "广告收入占总收入比例降至97%（2006、2007年为99%），DoubleClick带来的授权及其他收入占比上升"], "market": ["管理层明确指出'近期的全球经济危机已导致全球金融市场出现混乱和极端波动'，违约和破产率上升，消费者支出受影响", "宏观经济下滑可能导致广告主削减在线广告支出，进而拖累公司营收增速", "广告主支出具有周期性，反映整体经济状况及其自身预算和采购模式", "在线广告市场在部分国家日趋成熟，叠加竞争加剧，共同压制营收增长率"], "outlook": ["预计2009年成本费用增速将继续上升，主要因流量获取成本、数据中心成本及内容获取成本增加", "预计将继续投资研发、扩大用户和广告主基础及国际市场布局，尽管这可能压低经营利润率", "自有网站广告收入增速预计将继续超过Google Network会员网站，利好经营利润率结构"], "risks": ["管理层直接承认经济下滑可能导致用户减少商业查询，广告主削减在线广告预算，从而拖累营收增速", "客户可能因宏观环境推迟或减少支出，甚至推迟或无法支付此前已购买的产品与服务费用", "若消费者支出持续下降，可能导致广告点击量减少，影响广告变现效率", "持续投资基础设施和人才可能继续压缩经营利润率，管理层坦言这是主动取舍的结果"]}, "2009": {"highlights": ["全职员工从2008年底20,222人小幅降至2009年底19,835人，反映危机期间人力紧缩", "国际收入占比从2008年的51%升至2009年的53%，海外业务继续扩张", "管理层表示计划2010年增加并购数量，较2009年更积极地补强工程和产品能力"], "market": ["管理层承认'疲弱的经济状况普遍对营收增速产生了不利影响'，商业查询和广告主支出双双承压", "美元对欧元、英镑等货币走强，对2009年营收产生了不利的汇兑影响", "在线广告市场在部分国家日趋成熟，与竞争加剧共同压制长期增长率"], "outlook": ["管理层预计2010年将显著提高招聘速度，即便这可能压低经营利润率", "预计流量获取成本、数据中心成本及手机等新产品相关成本将继续增加", "管理层提示经济复苏若缓慢或不均衡，也可能持续拖累营收增速"], "risks": ["管理层坦承疲软经济环境可能导致用户减少商业查询、广告主削减广告支出和单次点击出价", "国际收入占比上升令公司更多暴露于外汇波动风险，尽管已建立外汇风险管理项目", "为提升广告质量而剔除低质量流量和无效点击的举措，可能继续拖累营收增速"]}, "2010": {"highlights": ["全职员工从2009年底19,835人猛增至2010年底24,400人，重启积极招聘", "自2011年1月1日起，将所有非高管员工基本工资上调10%，并把部分奖金转为base salary", "2010年营收达293.21亿美元，其中自有网站广告收入194.44亿美元，同比增长约24%", "管理层明确表示'广告交易正持续从线下向线上转移，推动数字经济演进'"], "market": ["管理层判断在线广告市场日趋成熟、竞争加剧，是营收增速长期放缓的重要原因", "美元对欧元等货币走强，对2010年营收产生了不利汇兑影响（相较2009年）"], "outlook": ["管理层明确表示计划在核心战略领域继续积极投资，并预计2011年将加大招聘力度", "并购将继续作为公司战略和资本运用的重要组成部分，预计维持当前并购节奏", "预计流量获取成本、数据中心成本等将继续增加，可能拖累经营利润率"], "risks": ["国际业务扩张持续增加外汇波动敞口，公司外汇风险管理项目无法完全对冲相关影响", "为提升广告质量清理低质量流量的举措可能继续拖累营收增速"]}, "2011": {"highlights": ["Android生态爆发式增长，截至2012年1月全球已激活超2.5亿台Android设备", "2011年6月推出社交产品Google+，截至2012年1月已有超9,000万用户加入，每周持续新增用户", "8月15日宣布以每股40美元现金、总额约125亿美元收购摩托罗拉移动（Motorola Mobility），交易尚待监管批准", "为聚焦资源，2011年主动关停Google Buzz、Google Desktop、Google Labs等多款产品", "全职员工从2010年底24,400人增至2011年底32,467人，2011年营收达379.05亿美元"], "market": ["管理层认为若出现进一步的经济下滑，可能导致用户减少商业查询、广告主削减单次点击或展示出价", "在线广告市场及公司参与的其他市场日趋成熟，与竞争加剧共同构成营收增速放缓的结构性因素", "平均单次点击成本上升部分受美元对欧元、日元、英镑走弱推动，但被新兴市场流量占比上升（其单价通常更低）部分抵消"], "outlook": ["管理层明确将移动、社交（Google+）和跨设备一致体验作为未来产品设计的核心方向", "预计将继续积极投资系统、数据中心、企业设施和人才，2011年已上调非高管员工基本工资10%", "并购将继续作为公司战略和资本运用的重要组成部分，摩托罗拉收购被视为强化专利与硬件能力的关键布局"], "risks": ["管理层就美国司法部关于Google广告使用的调查达成和解，2011年一季度计提5亿美元费用并已于8月支付", "摩托罗拉收购交易能否按预期时间完成存在不确定性，取决于能否获得相关监管批准", "公司披露面临多项待决调查和诉讼，存在潜在的财务和声誉风险敞口", "与Google Network会员的一项搜索合作关系流失，加之搜索质量改进措施，对联盟广告收入增速造成部分拖累"]}, "2012": {"highlights": ["2012年5月22日完成对摩托罗拉移动的收购，年底员工总数达53,861人，其中16,317人来自摩托罗拉", "Android设备截至2012年9月全球激活量约5亿台，推出Google Play一站式数字娱乐平台（超70万款应用和游戏）", "Google+完成与Gmail、YouTube等产品深度整合，跨Google产品的活跃用户达2.35亿", "推出Nexus 7平板、Google Now预测式搜索和Knowledge Graph知识图谱，强化搜索智能化", "12月宣布以约23.5亿美元现金加股票将摩托罗拉Home业务出售给Arris，预计2013年完成交割"], "market": ["移动设备等新广告形式的利润率普遍低于桌面和平板，管理层预计这一结构性压力将持续存在", "摩托罗拉所处的硬件市场竞争激烈，技术更新快、产品生命周期短，波动性较高", "管理层认为若不能把握多屏动态环境转型带来的机遇，移动广告的低利润率趋势将持续压制整体利润率"], "outlook": ["管理层明确表示将继续积极投资系统、数据中心、设施和人才，并延续当前并购节奏", "摩托罗拉业务仍在评估重组方案，未来可能产生进一步的、部分可能规模较大的重组费用", "预计流量获取成本、制造与库存相关成本、数据中心成本等仍将继续增加"], "risks": ["2013年1月FTC结束对公司搜索和广告业务的反垄断调查，公司自愿同意进行部分产品调整，并与摩托罗拉一起就标准必要专利诉讼使用签署同意令", "摩托罗拉重组计划仍在推进，管理层提示可能产生额外且部分显著的重组费用", "Arris交易的最终结构（现金/股票比例）受Comcast同步交易影响，存在条款调整的不确定性"]}, "2013": {"highlights": ["全职员工总数从2012年底53,861人降至2013年底47,756人，主因摩托罗拉Home业务剥离及Mobile部门瘦身", "管理层表示计划2014年继续积极招聘，并购仍是战略和资本运用的重要组成部分", "其他收入（授权、硬件、数字内容）保持增长，成为多元化收入结构的一部分"], "market": ["移动设备等新广告形式的利润率持续低于桌面和平板，管理层预计这一趋势将继续压制整体利润率", "摩托罗拉Mobile所处硬件市场竞争激烈，技术更迭快、产品生命周期短，波动性风险突出"], "outlook": ["管理层预计流量获取成本、制造与库存相关成本、数据中心成本等仍将继续上升", "预计其他收入将继续增长，但可能拖累整体经营利润率结构"], "risks": ["若未能把握多屏动态环境转型带来的机遇，移动广告低利润率的结构性压力可能持续存在", "国际业务扩张持续增加外汇波动敞口，风险管理项目无法完全对冲相关影响"]}, "2014": {"highlights": ["2014年营收同比增长18.9%至660亿美元，主要由自有网站广告收入和其他收入增长驱动", "非广告收入占比从2013年的9%升至2014年的11%，Google Play、Google for Work、Nexus设备等成为新增长点", "全职员工达53,600人，较2013年底增加9,738人，其中研发人员20,832人占比最高", "国际收入占比从2013年的55%升至2014年的57%，海外收入结构持续深化"], "market": ["管理层将多屏环境下用户需求的变化视为非广告收入占比持续提升的结构性驱动力", "非广告业务（数字内容、硬件、授权）利润率差异显著，且可能低于广告业务的利润率"], "outlook": ["管理层明确表示将继续在搜索广告及新产品新服务领域大举投入研发", "预计资本开支将因系统、数据中心、地产设施和IT基础设施投入而持续波动", "并购仍是公司战略和资本运用的重要组成部分，预计将继续现金并购以补强工程等专业能力", "管理层表示将继续积极招聘人才并提供有竞争力的薪酬方案"], "risks": ["国际收入占比持续提升，使公司更多暴露于外汇波动风险，现有外汇风险管理项目无法完全对冲相关影响", "非广告业务利润率可能低于广告业务，扩张这些业务可能拖累整体利润率结构"]}, "2015": {"highlights": ["2015年8月宣布设立新控股公司Alphabet，Google成为其最大子公司，四季度完成法律和运营架构重组", "Sundar Pichai出任Google首席执行官，与Larry Page、Sergey Brin、Eric Schmidt共同被列为关键管理人员", "2015年营收750亿美元，同比增长14%（按固定汇率计算增长20%），Google分部收入745亿美元", "Search、Android、Maps、Chrome、YouTube、Google Play、Gmail等核心产品月活跃用户均超过10亿", "重组后设立Other Bets分部，涵盖Verily、Calico、X、Nest、GV、Google Capital、Access/Google Fiber等业务", "年末员工总数61,814人，资本开支99亿美元，经营现金流260亿美元"], "market": ["管理层重申创始人理念'Google不是一家传统公司，我们也不打算成为传统公司'，为Alphabet架构下的独立业务探索定调", "Alphabet架构被定位为通过强有力的领导层和独立性帮助各业务板块蓬勃发展"], "outlook": ["管理层表示Google的核心使命仍是保持创新活力并运用技术专长解决重大问题，'相信我们才刚刚触及表面'", "Other Bets业务的目标是长期发展为独立且成功的业务，但当前收入规模尚小（4.48亿美元）", "预计将继续大举投资研发和资本开支，支持多元化业务板块的成长"], "risks": ["管理层坦言若失去Larry Page、Sergey Brin、Eric Schmidt或Sundar Pichai等关键管理人员的服务，公司可能无法有效执行业务战略", "2015年二季度发现跨法律实体间收入分类错误，导致对2008年至2015年一季度的所得税费用进行追溯调整", "Other Bets业务大多远离核心互联网业务，其商业化路径和盈利前景存在较大不确定性"]}, "2016": {"highlights": ["2016年营收903亿美元，同比增长20%（固定汇率增长24%），Other Bets收入同比大增82%至8.09亿美元", "Google分部广告收入增至793.83亿美元，其中付费点击量同比增长32%，但平均单次点击成本下降11%", "年末员工总数增至72,053人，经营现金流360亿美元，资本开支102亿美元", "Other Bets阵容纳入Waymo（自动驾驶），成为该分部新的重要组成部分"], "market": ["付费点击量的强劲增长伴随单次点击成本持续下滑，反映移动流量占比提升对广告单价的结构性摊薄", "管理层将Google Cloud列为主要互联网产品之一，显示云计算业务战略地位提升"], "outlook": ["管理层预计移动流量增长将继续拉低平均每次点击成本，但整体广告收入仍将保持增长", "Other Bets业务持续扩张，管理层将其视为孕育长期新增长点的探索性布局"], "risks": ["平均单次点击成本连续两年下降（2015年-11%，2016年-11%），反映广告单价面临结构性压力", "Other Bets板块商业化路径仍不清晰，管理层未给出明确的盈利时间表"]}, "2017": {"highlights": ["2017年营收达1,109亿美元，同比增长23%，Other Bets收入同比增长49%至12.03亿美元", "员工总数增至80,110人，资本开支跳升至132亿美元，经营现金流371亿美元", "Google Cloud等云服务及授权服务费开始被单独列入'Google other revenues'披露口径"], "market": ["付费点击量同比大增46%，但平均单次点击成本同比下降19%，移动流量结构性摊薄广告单价的趋势延续并加剧"], "outlook": ["管理层预计资本开支将继续保持高位，服务于数据中心和技术基础设施建设", "有效税率因美国税改（TCJA）从此前水平大幅推高至53%，管理层预计与该项税改相关的一次性影响将逐步消化"], "risks": ["2017年6月欧盟委员会裁定Google在购物搜索结果和广告排序上的行为违反欧盟竞争法，处以约24.2亿欧元（约27.4亿美元）罚款，已于二季度计提", "平均单次点击成本连续多年下降且降幅扩大（2017年-19%），反映广告单价面临持续的结构性压力"]}, "2018": {"highlights": ["2018年营收达1,368亿美元，同比增长23%，Google Cloud等云服务及硬件（含Nest并入）持续扩容Google other revenues", "员工总数增至98,771人，资本开支跳升至251亿美元，经营现金流480亿美元", "净利润307亿美元，主要受美国税改后有效税率降至12%及其他收益（如Uber股权公允价值变动）大幅增加推动", "Nest于2018年一季度并入Google硬件团队，纳入Google分部合并披露"], "market": ["管理层认为持续的欧盟监管审查已成为影响公司业务模式（尤其是Android分发协议、购物搜索排序）的重要外部变量", "有效税率因2017年底美国税改法案（TCJA）大幅下降，管理层将其视为一次性重大税制环境变化"], "outlook": ["管理层预计一般及行政费用将继续以美元计增加，且可能在未来占收入比例上有所波动", "预计资本开支将继续保持高位，服务于数据中心和云基础设施建设"], "risks": ["2018年7月欧盟委员会裁定Google的Android相关分发协议条款违反欧盟竞争法，处以约43亿欧元（约51亿美元）罚款，已于二季度计提，是继2017年购物搜索27亿美元罚款后的第二笔重大反垄断罚款", "管理层提示欧盟等监管机构对公司商业行为的审查持续深化，未来可能产生新的合规成本和业务模式调整压力", "两年内合计遭遇两笔总计超过78亿美元的欧盟反垄断罚款，反映监管环境对核心业务模式的持续挑战"]}, "2019": {"highlights": ["2019年12月Larry Page和Sergey Brin卸任Alphabet CEO和President职务，Sundar Pichai接任Alphabet CEO（同时继续担任Google CEO），创始人转任董事会成员", "首次单独披露YouTube广告收入（151.49亿美元）和Google Cloud收入（89.18亿美元），提升业务透明度", "2019年营收1,619亿美元，同比增长18%；员工总数增至118,899人，新增招聘以工程师和产品经理为主，Google Cloud和Search部门新增headcount最多", "资本开支235亿美元，经营现金流545亿美元，净利润343亿美元"], "market": ["管理层重申创始人理念'Google不是一家传统公司'，将人工智能、量子计算列为持续投入的深层计算机科学问题", "Google Cloud和Search被列为2019年headcount投入最多的领域，显示云计算和核心搜索并重的资源配置取向"], "outlook": ["管理层强调Other Bets将继续以长期视角管理组合，以纪律和严谨性追求长期回报，而非短期盈利", "预计将持续对Google Cloud加大投入，作为多元化收入结构的关键增长极"], "risks": ["管理层坦言若失去Sundar Pichai等关键管理人员的服务，可能无法有效执行业务战略，凸显创始人退居幕后后的管理层依赖度上升", "Other Bets仍处于早期阶段技术投入期，商业化路径和回报周期存在较大不确定性"]}, "2020": {"highlights": ["2020年四季度起启用新分部结构：Google Services、Google Cloud、Other Bets，提升云业务披露透明度", "Google Cloud收入同比增长46%至130.59亿美元，成为增速最快的核心业务", "YouTube广告收入同比增长约31%至197.72亿美元，居家娱乐需求带动视频消费增长", "全年营收1,825亿美元，同比增长13%；员工总数增至135,301人，新增招聘以工程师和产品经理为主", "经营现金流达651亿美元，创历史新高，反映疫情下现金流韧性"], "market": ["管理层详述新冠疫情冲击：'2020年3月起，尽管用户搜索活动增加，广告收入却同比下降'，原因是用户搜索转向非商业话题、广告主削减支出", "二季度起观察到用户搜索活动逐步回归商业话题，广告主支出随之回升，这一趋势贯穿2020下半年", "宏观经济影响持续演变，包括失业率上升、消费者行为改变和市场波动性加大"], "outlook": ["管理层坦言疫情影响存在高度不确定性，未来走势取决于疫情持续时间、疫苗进展及各国刺激政策等多重变量", "2020年主动放缓办公设施类资本开支，但持续投入数据中心和IT基础设施建设", "管理层表示将持续评估客户信用状况变化，并已在应收账款坏账准备中反映相关风险"], "risks": ["管理层承认若疫情持续冲击全球经济活动，公司在广告支出波动性、用户行为变化、客户信用恶化和资本市场波动性方面均难以独善其身", "许多费用（如数据中心和设施成本、员工薪酬）刚性较强，与收入变化的相关性较低，导致全年利润率出现明显波动", "市场波动导致公司股权投资的估值出现较大波动，增加了其他收益（损失）项目的不确定性"]}, "2021": {"highlights": ["2021年营收达2,576亿美元，同比大增41%，管理层将增长归因于Google Services和Google Cloud的强劲表现，以及2020年疫情低基数的贡献", "经营利润率从23%大幅提升至31%，经营利润同比增长91%至787亿美元，经营现金流达917亿美元", "2021年1月完成对Fitbit的收购，相关收入计入Google other；员工总数增至156,500人", "2022年2月1日董事会宣布20:1股票分拆（以特别股票股息形式），提升普通投资者可及性", "全年股票回购503亿美元，同比增长62%，资本开支246亿美元"], "market": ["管理层明确指出2020年新冠疫情对广告收入的不利影响，构成了2021年同比高增长的重要基数因素", "公司及科技同业面临的监管审查、执法行动和其他诉讼程序持续增加，成为影响业务的重要外部环境变量", "1月起调整服务器和网络设备的预计使用寿命，带来23亿美元的折旧费用下降（主要计入收入成本和研发费用）"], "outlook": ["管理层预计Google Services和Google Cloud仍将是驱动营收增长的核心引擎", "管理层继续通过大规模股票回购向股东返还现金，反映对现金流和资本状况的信心"], "risks": ["美国司法部联合多个州总检察长于2020年10月对Google提起反垄断诉讼，指控其在搜索和搜索广告领域违反美国反垄断法", "多个州总检察长于2020年12月在德州东区联邦法院对Google提起另一项反垄断诉讼，指控其广告技术业务违反反垄断法及州反欺诈交易法", "管理层坦言各类监管调查、执法诉讼未来可能导致高额罚款、禁令救济、持续审计监督义务，以及被迫调整产品、服务和业务模式", "全球多国监管机构（竞争执法、消费者保护、数据保护等）持续审查甚至挑战公司产品和服务的合规性"]}, "2022": {"highlights": ["2022年营收2,828亿美元，同比增长10%（固定汇率增长14%），Google Cloud收入同比增长37%，贡献71亿美元增量", "9月12日以61亿美元完成对网络安全公司Mandiant的收购，新增超2,600名员工，并入Google Cloud分部", "7月15日实施20:1股票分拆（以特别股票股息形式），提升股票可及性", "员工总数增至190,234人，全年股票回购达593亿美元，创历史新高"], "market": ["自2022年一季度起暂停在俄罗斯的绝大部分商业活动，实质停止俄罗斯实体的业务运营，管理层称直接影响不重大但乌克兰战争带来的广泛经济影响难以预测", "经营利润率从31%降至26%，管理层将其归因于薪酬费用（受招聘增长驱动）、第三方服务费和广告推广费用的上升"], "outlook": ["管理层明确宣布2023年1月启动约1.2万个岗位的裁员，预计计提19亿至23亿美元的遣散费及相关费用，大部分将在2023年一季度确认", "同时宣布优化全球办公场地，预计一季度计提约5亿美元的办公场地退出成本，未来可能因进一步评估地产需求而产生额外费用", "管理层将Google Cloud的持续高增长视为多元化营收结构的重要支柱"], "risks": ["净利润同比下降21%至600亿美元，主要受其他收益（损失）净额同比恶化155亿美元拖累（主要是股权投资公允价值变动）", "管理层坦承经营利润率承压，反映薪酬和费用增速持续超过收入增速的成本结构性压力", "乌克兰战争带来的宏观经济连锁反应存在不可预测性，可能影响未来财务表现"]}, "2023": {"highlights": ["Google Cloud首次实现分部盈利，2023年经营利润17.16亿美元，扭转2022年19.22亿美元的经营亏损", "推出Bard生成式AI助手，具备图像能力、编程支持和应用集成等新功能，同时在Workspace中嵌入Duet AI", "Google Cloud发布Vertex AI平台和面向开发者的Duet AI预打包AI代理，加速企业生成式AI应用落地", "广告业务中Performance Max、Product Studio等AI驱动工具面向广告主推广，提升自动化投放能力", "2023年营收3,074亿美元，同比增长9%（固定汇率增长10%），净利润738亿美元，同比增长23%"], "market": ["管理层将生成式AI定位为提升用户体验和企业生产力的关键技术，并称多年来已将AI融入包括Google Search、Google Translate和Google Maps在内的核心产品", "IRS于2023年7月宣布外国税收抵免规则变更，追溯适用于2022-2023财年，带动公司有效税率降至13.9%"], "outlook": ["管理层将Duet AI、Vertex AI等生成式AI产品列为Google Cloud未来增长的核心驱动力", "预计裁员和办公空间优化措施将继续影响短期费用结构，但有助于中长期成本效率改善"], "risks": ["2023年1月启动的裁员计提员工遣散费21亿美元，办公场地优化计提退出成本18亿美元，另有2.69亿美元加速租金和加速折旧费用", "管理层承认薪酬费用增加主要源于裁员相关遣散费和股权激励费用上升，反映组织调整的短期财务代价", "Alphabet层面活动（含裁员和办公场地优化相关39亿美元费用）拖累整体经营利润，凸显效率整顿的一次性成本压力"]}, "2024": {"highlights": ["推出原生多模态AI模型Gemini，2024年发布能力最强的Gemini 2.0，实现文本、代码、音频、图像、视频的统一理解与处理", "Android、Chrome、Gmail、Maps、Play Store、Search、YouTube等七大'20亿用户级'产品已全部接入Gemini", "2024年6月首次向股东派发股息，全年A/B/C类股息合计7.4亿美元，同时全年回购620亿美元", "2024年营收3,500亿美元，同比增长14%，Google Cloud收入同比增长31%至432亿美元，经营利润率提升至32%", "资本开支大幅跳升至525亿美元（2023年为323亿美元），经营现金流达1,253亿美元", "推出AlphaFold 3，在DeepMind此前AlphaFold基础上进一步拓展至预测生命体所有分子间的结构与相互作用"], "market": ["管理层将AI定位为解决重大社会、科学和工程挑战的关键技术，并称其正在为搜索、云和广告产品提供核心动力", "Google Search & other收入的增长被归因于移动端搜索查询量的持续增长、广告主支出增加以及广告形式和投放的改进"], "outlook": ["管理层明确将Gemini视为跨全部核心产品线的AI能力底座，未来产品创新将围绕Gemini持续展开", "资本开支大幅提升被定位为支撑AI基础设施建设的战略性投入，管理层预计这一投入强度将延续", "首次派发股息并维持大规模回购，显示管理层对现金流状况的信心及资本回报意愿"], "risks": ["2024年8月，美国哥伦比亚特区联邦地区法院裁定Google在搜索及搜索广告领域违反反垄断法，法院将另行开庭裁定救济措施，可能包括结构性拆分、业务模式调整或分发协议变更等，管理层计划上诉但结果存在不确定性", "2023年12月Epic Games诉Google案加州陪审团裁定Google在Google Play业务上违反反垄断法，主审法官已于2024年10月发布救济裁决，要求对Android和Google Play的业务模式及合同安排进行多项调整，公司正在上诉", "德州牵头多州总检察长就广告技术业务提起的反垄断诉讼定于2025年3月开庭，公司可能面临重大民事罚款", "管理层坦言若上诉未能改变或降低救济措施的严重程度，任何潜在救济都可能损害公司业务、声誉、财务状况和经营业绩"]}, "2025": {"highlights": ["Google Search全面引入AI Overviews和AI Mode，借助Gemini的推理与多模态能力将搜索从'十条蓝链'转型为动态多模态体验", "2025年营收4,028亿美元，同比增长15%，Google Cloud收入同比增长36%（增量155亿美元），经营现金流达1,647亿美元", "宣布以320亿美元收购云安全公司Wiz、以48亿美元现金加债务承接收购数据中心与能源基础设施商Intersect，均预计2026年完成交割", "2025年发行370亿美元优先无担保票据募资，用于一般企业用途，并为基础设施相关方提供信用支持（担保和backstop）", "Waymo于2026年2月宣布获得160亿美元投资，绝大部分由Alphabet出资，四季度已计提21亿美元员工股权补偿费用"], "market": ["管理层明确指出云、订阅、平台与设备等非广告收入增速持续快于广告收入，占比预计将继续提升，但利润率普遍低于广告业务", "管理层坦言AI Overviews、AI Mode及企业AI方案的货币化方式可能不同于历史上的消费者和企业产品，可能影响营收增速和利润率趋势", "面临来自其他AI产品和服务开发商与提供商的竞争持续加剧"], "outlook": ["管理层明确宣布'预计2026年将相对2025年大幅增加技术基础设施投资'，包括服务器、网络设备和数据中心", "预计随着AI服务所需算力大幅增加，技术基础设施运营成本（折旧、能源、设备、网络容量）将显著上升，同时将通过AI模型设计及自研TPU/GPU基础设施持续提升数据中心效率", "受2025年7月4日美国税法变更影响，允许境内研发费用即时抵扣及资本开支加速折旧，将持续影响经营现金流"], "risks": ["2025年12月，哥伦比亚特区联邦地区法院就搜索及搜索广告反垄断案作出最终判决，要求公司在服务分发方式上受限，并须与部分竞争对手共享搜索数据和提供联合辛迪加服务；2026年1月公司已上诉并申请暂缓执行部分救济措施，DOJ和州总检察长于2026年2月同步上诉", "广告技术反垄断案中，2025年4月主审法官作出'部分不利'裁决，认定发布商工具存在不正当排除竞争行为（广告主工具和DoubleClick/AdMeld收购被认定不构成反竞争），救济方案听证已于9月举行，DOJ提出的结构性救济方案可能损害公司业务，公司计划就不利部分上诉", "管理层提示正在关注国际贸易和宏观经济环境的持续演变，波动可能对业务、运营和财务状况产生直接和间接影响", "Other Bets板块2025年经营亏损75亿美元，其中Waymo四季度计提21亿美元员工薪酬费用，反映持续的高投入压力"]}, "2022Q1": {"highlights": ["2022年一季度营收680.11亿美元，同比增长23%，Google Cloud收入同比增长44%至58.21亿美元", "3月宣布以每股23美元、总额约54亿美元现金收购网络安全公司Mandiant", "一季度回购133亿美元股票，4月董事会新批准最高700亿美元的额外回购额度", "2月宣布20:1股票分拆计划（以特别股票股息形式实施）"], "market": ["自一季度起暂停在俄罗斯的绝大部分商业活动，实质停止俄罗斯实体业务运营，管理层称直接影响不重大，但乌克兰战争带来的广泛经济影响难以预测"], "outlook": ["管理层将Google Cloud的强劲增长（同比44%）视为多元化收入结构的重要驱动力"], "risks": ["净利润同比下降8%至164.36亿美元，主要受其他收益（损失）净额同比恶化60亿美元拖累（股权投资公允价值变动）"]}, "2022Q2": {"highlights": ["二季度营收696.85亿美元，同比增长13%（固定汇率增长16%），增速较一季度23%明显放缓", "Google Cloud收入同比增长36%，继续是增速最快的核心分部", "7月15日正式执行20:1股票分拆，以特别股票股息形式落地", "二季度回购152亿美元股票，资本开支68亿美元，主要投向技术基础设施"], "market": ["汇率波动对同比营收增速造成3.7个百分点的不利影响，反映美元走强的宏观逆风", "俄乌战争带来的广泛经济影响仍难以预测，管理层持续跟踪相关风险"], "outlook": ["管理层未提供额外的前瞻性指引，仅重申持续推进俄罗斯业务停止运营的既有决定"], "risks": ["净利润同比下降14%至160.02亿美元，经营利润率同比收窄3个百分点至28%，反映薪酬和费用增速持续快于收入增速", "营收增速较一季度明显放缓，管理层将其部分归因于汇率不利影响"]}, "2022Q3": {"highlights": ["三季度营收690.92亿美元，同比仅增长6%（固定汇率增长11%），增速继续放缓", "9月12日以61亿美元完成对Mandiant收购，新增超2,600名员工，并入Google Cloud分部", "Google Cloud收入同比增长38%，是唯一保持强劲双位数增长的核心分部", "三季度回购154亿美元股票，经营现金流234亿美元"], "market": ["管理层明确指出美元走强是营收增速放缓的重要因素，固定汇率营收增速（11%）明显高于名义增速（6%）", "俄乌战争带来的广泛经济影响仍难以预测"], "outlook": ["管理层未提供额外前瞻指引，仅重申持续跟踪俄罗斯业务停止运营的影响"], "risks": ["YouTube广告收入同比下降至70.71亿美元（上年同期72.05亿美元），反映广告主支出趋于谨慎", "净利润同比下降27%至139.10亿美元，经营利润率同比收窄7个百分点至25%", "经营利润同比下降19%，管理层将其归因于薪酬费用（受招聘增长驱动）和广告推广费用的持续上升"]}, "2022Q4": {"highlights": ["四季度营收约760亿美元，同比增速降至约1%，为全年最疲软的一个季度（以全年及前三季度数据推算）", "四季度末员工总数190,234人，较三季度末186,779人仅增加约3,455人，招聘速度较此前季度大幅放缓", "四季度经营利润约182亿美元，同比下降约12%；净利润约136亿美元，同比下降约34%（以全年及前三季度数据推算）"], "market": ["广告需求疲软叠加宏观经济不确定性，与Meta、字节跳动等平台的竞争进一步挤压广告主预算分配", "招聘明显放缓被视为管理层在营收增速触底前主动收紧费用的信号"], "outlook": ["管理层在2023年1月（10-K披露的期后事项）宣布约1.2万个岗位的裁员计划，预计计提19亿至23亿美元遣散费，多数将在2023年一季度确认", "同时宣布优化全球办公场地，预计一季度计提约5亿美元退出成本"], "risks": ["营收增速降至约1%的低点，反映广告业务在宏观逆风和平台竞争夹击下的显著承压", "净利润同比大幅下滑，经营杠杆持续恶化，为随后的成本效率整顿埋下伏笔"]}, "2023Q1": {"highlights": ["2023年1月正式启动裁员计划，一季度计提员工遣散费20亿美元，占该行动预计总费用的大部分；同时因办公场地优化计提退出成本5.64亿美元", "1月完成对服务器和网络设备使用寿命的评估，延长至6年，一季度因此减少折旧费用约9.88亿美元", "Google Cloud收入同比增长28%，是营收增长的主要驱动力", "自2023年一季度起，DeepMind从Other Bets划转至Alphabet未分配公司成本，并简化成本分摊方法以提升业务决策透明度"], "market": ["营收同比仅增长3%（固定汇率增长6%），增速仍处于低位，反映宏观广告需求尚未明显复苏"], "outlook": ["管理层提示未来可能因进一步评估地产需求而产生额外的办公场地优化费用", "员工股权激励授予时间安排自2023年起发生变化，将影响费用确认节奏"], "risks": ["经营利润同比下降13%至174.15亿美元，经营利润率同比收窄5个百分点至25%，主要受裁员遣散费和费用确认时点变化影响", "净利润同比下降8%至150.51亿美元"]}, "2023Q2": {"highlights": ["二季度营收746.04亿美元，同比增长7%（固定汇率增长9%），增速较一季度3%明显回升", "Google Cloud收入同比增长28%，Google Services收入同比增长5%，云业务持续领跑", "净利润同比增长15%至183.68亿美元，经营利润率同比回升1个百分点至29%，成本管控成效开始显现", "二季度回购151亿美元股票，经营现金流287亿美元"], "market": ["内容获取成本和硬件成本上升，但服务器折旧年限延长带来的费用节省部分抵消了成本压力", "部分Other Bets估值相关薪酬负债下降，反映管理层对非核心业务估值预期趋于谨慎"], "outlook": ["管理层提示未来可能因进一步评估地产需求而产生额外的办公场地优化费用"], "risks": ["裁员相关遣散费和办公场地优化费用持续影响费用结构，上半年合计确认相关费用超26亿美元"]}, "2023Q3": {"highlights": ["三季度营收766.93亿美元，同比增长11%，增速较二季度进一步提升，广告业务复苏动能增强", "净利润同比大增42%至196.89亿美元，经营利润率同比提升3个百分点至28%，成本效率整顿成效显著", "Google Services收入同比增长11%，Google Cloud收入同比增长22%，广告和云业务同步向好", "裁员相关遣散费持续收窄至单季8,600万美元，办公场地退出成本降至1,600万美元，表明重组行动已基本完成"], "market": ["广告推广活动减少但股权激励费用和法律事项相关费用有所增加，反映费用结构从裁员重组转向常规运营优化"], "outlook": ["管理层未提供额外前瞻指引，费用结构显示重组类一次性支出已大幅消化"], "risks": ["法律事项相关费用有所增加，反映监管诉讼环境仍在持续影响运营费用"]}, "2023Q4": {"highlights": ["四季度营收约863亿美元，同比增长约13.5%，是2023年全年增速最快的季度（以全年及前三季度数据推算）", "四季度经营利润约237亿美元，同比增长约30%；净利润约207亿美元，同比增长约52%（以全年及前三季度数据推算）", "Google Cloud全年首次实现盈利（经营利润17.16亿美元），四季度是推动分部转正的关键期", "IRS于2023年7月宣布外国税收抵免规则变更的追溯适用，带动全年有效税率降至13.9%，四季度体现相关税务调整效果"], "market": ["广告业务复苏动能延续三季度以来的态势，叠加生成式AI热潮（Bard、Gemini筹备）提振投资者对公司AI竞争力的预期"], "outlook": ["管理层将Google Cloud转正视为多元化收入结构兑现盈利能力的重要里程碑，为2024年利润率改善奠定基础"], "risks": ["12月Epic Games诉Google案加州陪审团裁定Google在Google Play业务上违反反垄断法，为后续救济裁决埋下风险"]}, "2024Q1": {"highlights": ["4月25日董事会批准启动现金股息计划，宣布每股0.20美元股息，将于6月17日首次派发，为Alphabet历史上首次分红", "一季度营收805.39亿美元，同比增长15%，Google Cloud收入同比增长28%，Google Services同比增长14%", "净利润同比大增57%至236.62亿美元，经营利润率同比提升7个百分点至32%", "一季度回购161亿美元股票，4月董事会新批准最高700亿美元额外回购额度", "资本开支120亿美元，主要投向技术基础设施；季度末员工总数180,895人"], "market": ["裁员遣散费同比大幅减少13亿美元，办公场地优化和法律事项相关费用同步下降，反映2023年重组措施已基本消化完毕"], "outlook": ["首次分红叠加持续大规模回购，表明管理层对现金流状况和资本回报能力的信心显著增强"], "risks": ["TAC、内容获取成本和折旧费用持续增加，部分抵消了裁员费用下降带来的成本节省"]}, "2024Q2": {"highlights": ["二季度营收847.42亿美元，同比增长14%，Google Cloud收入同比增长29%，Google Services同比增长12%", "7月23日宣布第二次季度股息，每股0.20美元，9月16日派发；二季度已派发股息25亿美元", "净利润同比增长29%至236.19亿美元，经营利润率保持在32%高位", "二季度回购156亿美元股票，资本开支132亿美元，季度末员工总数179,582人"], "market": ["加拿大新颁布的数字服务税追溯适用，推高了公司收入成本", "Google Network广告收入同比下降至74.44亿美元（上年同期78.50亿美元），联盟广告业务持续承压"], "outlook": ["管理层将连续两个季度的股息支付和大规模回购视为资本回报常态化的开端"], "risks": ["加拿大数字服务税等新监管成本开始体现在财务报表中，反映各国数字税立法对公司成本结构的实质影响", "Google Network业务收入持续同比下滑，反映广告联盟业务的结构性压力"]}, "2024Q3": {"highlights": ["三季度营收882.68亿美元，同比增长15%，Google Cloud收入同比增长35%，延续强劲扩张", "净利润同比增长34%至263.01亿美元，经营利润率同比提升4个百分点至32%", "10月29日宣布第三次季度股息，每股0.20美元，12月16日派发", "三季度回购153亿美元股票，经营现金流307亿美元"], "market": ["设备成本因Pixel系列产品发布时点较去年提前（三季度而非四季度）而上升，影响同比成本对比"], "outlook": ["管理层未提供额外前瞻指引，持续的股息和回购显示对现金流状况的信心"], "risks": ["三季度经营现金流中包含为2017年欧盟购物案罚款支付的30亿美元现金（含累计利息），反映历史反垄断罚款的实际现金支付压力持续显现"]}, "2024Q4": {"highlights": ["四季度营收约965亿美元，同比增长约12%（以全年及前三季度数据推算）", "四季度经营利润约310亿美元，同比增长约31%；净利润约265亿美元，同比增长约28%（以全年及前三季度数据推算）", "四季度资本开支约142亿美元，环比三季度的131亿美元继续攀升，为2025年资本开支加速埋下伏笔", "全年Gemini 2.0于四季度发布，成为公司最新、能力最强的多模态AI模型"], "market": ["AI基础设施建设需求持续推高资本开支，管理层将其视为支撑未来AI产品竞争力的必要投入"], "outlook": ["管理层已释放信号，未来资本开支将继续围绕AI基础设施建设保持高位甚至加速"], "risks": ["12月Epic Games案救济裁决落地，要求对Android和Google Play业务模式进行多项调整，公司正在上诉但存在执行不确定性"]}, "2025Q1": {"highlights": ["3月宣布以320亿美元全现金收购云安全平台Wiz，交易完成后将并入Google Cloud分部，预计2026年完成交割", "一季度营收902.34亿美元，同比增长12%，Google Cloud收入同比增长28%", "4月董事会宣布季度股息上调5%至每股0.21美元（此前为0.20美元）", "净利润同比大增46%至345.40亿美元，主要受一笔私人公司非上市股权投资80亿美元未实现收益驱动", "资本开支跳升至172亿美元，环比2024年四季度约142亿美元继续提速"], "market": ["管理层明确表示正在密切关注国际贸易和宏观经济环境的持续演变，警示贸易与金融市场波动可能对业务、运营和财务结果产生直接和间接影响", "管理层坦言历史业绩可能无法代表未来表现，财务结果可能与历史趋势出现重大偏离"], "outlook": ["股息连续上调叠加持续大规模回购，显示管理层对现金流状况的信心持续增强", "资本开支加速被定位为支撑AI基础设施建设的关键前置投入"], "risks": ["国际贸易政策波动性上升，管理层提示这可能给公司业务带来难以预测的直接和间接冲击"]}, "2025Q2": {"highlights": ["二季度营收964.28亿美元，同比增长14%，Google Cloud收入同比增长32%至136.24亿美元", "5月发行固定利率优先无担保票据，净募资125亿美元用于一般企业用途", "净利润同比增长19%至281.96亿美元，资本开支达224亿美元，环比一季度172亿美元继续攀升", "季度末员工总数187,103人"], "market": ["一般及行政费用中包含Google Services分部14亿美元的法律事项初步和解相关计提", "7月4日OBBBA法案（美国税改）签署生效，管理层表示正在评估该立法对公司业务、运营和财务结果（尤其是有效税率）的潜在影响", "管理层继续密切关注国际贸易和宏观经济环境的波动性"], "outlook": ["管理层表示正在评估OBBBA税改对有效税率的潜在影响，暗示未来税务结构可能出现调整"], "risks": ["法律事项相关的初步和解计提，反映公司持续面临多起诉讼带来的财务代价", "运营费用同比增长20%，管理层将其部分归因于法律及其他事项费用上升"]}, "2025Q3": {"highlights": ["三季度营收1,023.46亿美元，同比增长16%，Google Cloud收入同比增长34%", "净利润同比增长33%至349.79亿美元，OI&E达127.59亿美元，其中107亿美元来自非上市股权投资未实现收益", "资本开支达240亿美元，环比二季度224亿美元继续攀升，前三季度资本开支合计已超600亿美元", "受2025年7月4日美国税法变更影响，境内研发费用即时抵扣和资本开支加速折旧效应体现在三季度经营现金流中"], "market": ["管理层持续监测国际贸易和宏观经济环境的演变，警示波动可能对业务产生难以预测的影响", "经营利润率同比收窄1个百分点至31%，反映法律事项费用、薪酬费用和折旧费用的持续上升"], "outlook": ["管理层未提供额外前瞻指引，但资本开支的持续攀升印证了此前'2026年将大幅增加技术基础设施投资'的表态"], "risks": ["2025年9月5日欧盟委员会裁定Google违反欧盟竞争法，处以35亿美元罚款，已计入Google Services分部一般及行政费用，是继2017、2018年两笔欧盟罚款后的又一笔重大反垄断处罚", "运营费用同比增长28%，管理层将其归因于法律及其他事项费用、员工薪酬费用和折旧费用的多重上升"]}, "2025Q4": {"highlights": ["四季度营收约1,138亿美元，同比增长约18%（以全年及前三季度数据推算），全年增速持续加快", "四季度资本开支约278亿美元，环比三季度240亿美元继续攀升，全年资本开支达914亿美元（以全年及前三季度数据推算）", "Waymo四季度计提21亿美元员工股权补偿费用，随后于2026年2月宣布获得160亿美元投资，绝大部分由Alphabet出资", "四季度净利润约345亿美元，同比增长约30%（以全年及前三季度数据推算）"], "market": ["AI基础设施资本开支的持续加速被视为全年资本开支最重要的边际变化，为2026年'大幅增加'投资定下基调"], "outlook": ["管理层在10-K中明确表示2026年资本开支将相对2025年大幅增加，技术基础设施运营成本（折旧、能源、设备、网络容量）也将显著上升"], "risks": ["2025年12月，哥伦比亚特区联邦地区法院就搜索反垄断案作出最终判决，要求公司在服务分发方式上受限，并须与部分竞争对手共享搜索数据和提供联合辛迪加服务，公司已于2026年1月上诉并申请暂缓执行部分救济措施", "广告技术反垄断案救济方案听证已于9月结束，11月完成结案陈词，公司仍在等待最终判决，结构性救济提案可能损害公司业务"]}, "2026Q1": {"highlights": ["一季度营收1,098.96亿美元，同比增长22%，Google Cloud收入同比增长63%，增速大幅跃升", "3月10日以59亿美元完成对Intersect（数据中心与能源基础设施）的收购，3月11日以295亿美元完成对Wiz的收购，均并入Google Cloud分部", "Google Cloud已与部分客户签署多吉瓦（gigawatt）级TPU硬件供应协议，相关收入计入积压订单，预计2026年下半年起确认，绝大部分将于2027年确认", "3月承诺对一家未上市公司投资400亿美元（100亿美元即时资本承诺+300亿美元视里程碑达成的未来出资）", "一季度资本开支达357亿美元，环比2025年四季度约278亿美元继续大幅攀升；一季度发行优先无担保票据募资311亿美元", "净利润同比大增81%至625.78亿美元，OI&E达377.16亿美元，其中369亿美元来自股权投资未实现收益"], "market": ["管理层将TPU硬件供应协议和大规模基础设施投资视为满足AI算力需求爆发式增长的必要举措", "管理层新增关注'地缘政治紧张局势'，与国际贸易和宏观经济环境一并列为持续监测的外部风险因素", "加拿大数字服务税法被废除，带来收入成本中一笔计提转回"], "outlook": ["3月与GFiber达成协议，拟将其股权注入新设实体，交易完成后将获得15亿美元现金、20亿美元应收票据及49.99%股权，预计2026年下半年完成，反映公司持续优化非核心资产组合", "管理层预计TPU硬件供应积压订单将从2026年下半年起逐步确认收入，2027年为主要确认期，为云业务提供多年期能见度"], "risks": ["为支持第三方数据中心和电力基础设施，公司已同意为部分TPU供应协议相关方提供信用支持（backstop），存在或有负债性质的风险敞口", "地缘政治紧张局势被列为新的风险监测维度，反映外部环境不确定性进一步上升"]}, "2026Q2": {"highlights": ["二季度营收1,197.96亿美元，同比增长24%，Google Cloud收入同比暴增82%，增速再创新高", "6月通过发行A类股、C类股及强制可转换优先股完成合计496亿美元的股权融资，用于扩大AI基础设施和全球算力等一般企业用途", "同时设立最高400亿美元的ATM市场发行计划，主要用于满足员工股权激励相关的税务义务", "二季度资本开支达449亿美元，环比一季度357亿美元继续大幅攀升，二季度另发行优先无担保票据募资203亿美元", "净利润同比暴增298%至1,121.07亿美元，OI&E达980亿美元，主要来自SpaceX及一家未上市公司股权持仓的未实现收益99亿美元"], "market": ["Google Cloud收入同比增速从一季度的63%进一步跃升至82%，AI基础设施需求持续超预期释放", "管理层继续将地缘政治紧张局势、国际贸易和宏观经济环境列为重点监测的外部变量"], "outlook": ["大规模股权与债务融资被管理层明确定位为服务于'扩大AI基础设施和全球算力'的资本储备，暗示未来资本开支强度将进一步提升"], "risks": ["2026年7月2日欧盟法院维持2018年对Google Android分发协议的反垄断裁决，此前计提的52亿美元罚款及利息已于7月支付，历时8年的Android反垄断案终告落定且对公司不利", "二季度就瑞典斯德哥尔摩专利与市场法院对PriceRunner（Klarna子公司）诉讼案的裁决计提21亿美元法律费用，其中15亿美元本金计入Google Services分部一般及行政费用，5.81亿美元利息及诉讼费计入其他收益（损失）净额", "运营费用同比增长27%，管理层归因于员工薪酬、广告推广活动和折旧费用的持续上升"]}};
+var mgmtFilter = 'all';
+
+function initMgmtTimeline() { renderMgmt(); }
+
+function renderMgmt() {
+  var html = '';
+  var years = Object.keys(MGMT).sort().reverse();
+  var searchTerm = (document.getElementById('mgmt-search') || {}).value || '';
+
+  years.forEach(function(year) {
+    var d = MGMT[year];
+    var summary = '';
+    if (d.highlights && d.highlights.length) summary += d.highlights[0].substring(0, 30) + '... ';
+
+    html += '<div class="mgmt-year-block">';
+    html += '<div class="mgmt-year-header" onclick="toggleYear(this)">';
+    html += '<div><span class="year">' + year + '</span><span class="title">  ' + summary + '</span></div>';
+    html += '<span class="toggle">▼</span></div>';
+    html += '<div class="mgmt-year-body">';
+
+    var dims = [
+      { key: 'highlights', label: '🔆 业务亮点与战略方向', cls: 'highlights' },
+      { key: 'market', label: '📊 市场环境与竞争判断', cls: 'market' },
+      { key: 'outlook', label: '🎯 展望与目标', cls: 'outlook' },
+      { key: 'risks', label: '⚠️ 风险与挑战', cls: 'risks' }
+    ];
+
+    dims.forEach(function(dim) {
+      if (mgmtFilter !== 'all' && mgmtFilter !== dim.key) return;
+      var items = d[dim.key] || [];
+      html += '<div class="mgmt-dim ' + dim.cls + '"><h4>' + dim.label + '</h4><ul>';
+      items.forEach(function(item) {
+        var cls = '';
+        if (searchTerm && item.indexOf(searchTerm) >= 0) cls = ' match';
+        else if (searchTerm) cls = ' hidden';
+        html += '<li class="' + cls + '">' + item + '</li>';
+      });
+      html += '</ul></div>';
+    });
+
+    html += '</div></div>';
+  });
+
+  document.getElementById('mgmt-timeline').innerHTML = html;
+}
+
+function toggleYear(header) {
+  var body = header.nextElementSibling;
+  var toggle = header.querySelector('.toggle');
+  body.classList.toggle('collapsed');
+  toggle.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('mgmt-filter')) {
+    document.querySelectorAll('.mgmt-filter').forEach(function(b) { b.classList.remove('active'); });
+    e.target.classList.add('active');
+    mgmtFilter = e.target.dataset.dim;
+    renderMgmt();
+  }
+});
+
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'mgmt-search') {
+    renderMgmt();
+    if (e.target.value) {
+      document.querySelectorAll('.mgmt-year-body').forEach(function(b) {
+        if (b.querySelector('.match')) b.classList.remove('collapsed');
+      });
+    }
+  }
+});
+
+window.addEventListener('load', function() { cr['overview'] = true; initOverview(); });
+
+</script>
+</body>
+</html>
