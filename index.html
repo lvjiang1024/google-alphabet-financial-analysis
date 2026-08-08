@@ -113,6 +113,7 @@
   <button id="btn-growth">🚀 增长分析</button>
   <button id="btn-quality">💰 利润质量</button>
   <button id="btn-cashflow">🌊 现金流 &amp; AI资本开支</button>
+  <button id="btn-cashqual">🔍 现金流质量</button>
   <button id="btn-quarterly">📅 季度追踪</button>
   <button id="btn-detail">📋 数据明细</button>
   <button id="btn-mgmt">💬 管理层观点</button>
@@ -164,6 +165,14 @@
   <div class="summary-box"><h3>📌 现金流与AI资本开支超级周期</h3><p>自由现金流（FCF）＝经营活动现金流－资本开支。<span class="hl">2024年起资本开支跳升至525亿美元、2025年达914亿美元</span>，主要投向AI算力、数据中心与自研芯片（TPU）基础设施——这是当前Alphabet财务叙事的核心变量：尽管Capex高企持续挤压自由现金流增速，但经营现金流创造能力仍在快速增强（2025年经营现金流1,647亿美元）。</p></div>
   <div class="chart-row single full"><div class="chart-block"><h3>季度自由现金流 &amp; 资本开支（十亿美元）</h3><canvas id="chart_fc_q"></canvas></div></div>
   <div class="chart-row"><div class="chart-block"><h3>年度自由现金流 vs 净利润（十亿美元）</h3><canvas id="chart_fcf_np"></canvas></div><div class="chart-block"><h3>年度资本开支（十亿美元）</h3><canvas id="chart_capex_fy"></canvas></div></div>
+</div>
+
+
+<div class="section" id="sec-cashqual">
+  <div class="summary-box"><h3>📌 现金流质量：利润含金量与资产负债表转折</h3><p>净现比（经营活动现金流÷净利润）22年<span class="hl">从未跌破100%</span>，中位数约1.53倍，说明账面利润始终有真金白银支撑，没有靠激进收入确认或应收账款堆积撑利润表的迹象。2017年293%的异常值来自美国税改一次性冲减净利润，而非经营恶化。但2023-2025年"钱的去向"发生了根本变化：<span class="hl">资本开支占经营现金流比例从2022年的34%跳升至2025年的55.5%</span>，自由现金流被摁在730亿美元区间三年未涨；更关键的是，<span class="hl">2025年公司历史上首次转为净负债</span>（有息负债491亿美元 &gt; 现金307亿美元），结束了此前20余年"零负债现金奶牛"的资产负债表格局。注：US GAAP采用间接法现金流量表，不像A股那样单列"销售商品提供劳务收到的现金"，故以国际通行的净现比（OCF/净利润）替代收现比作为核心质量指标。</p></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>净现比：经营现金流 ÷ 净利润（%，2004—2025，22年从未跌破100%）</h3><canvas id="chart_ocf_ni"></canvas></div></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>经营现金流 vs 资本开支 vs 自由现金流（十亿美元，2004—2025）</h3><canvas id="chart_ocf_capex_fcf"></canvas></div></div>
+  <div class="chart-row single full"><div class="chart-block"><h3>现金及等价物 vs 有息负债（十亿美元，2025年首次转为净负债）</h3><canvas id="chart_cash_debt"></canvas></div></div>
 </div>
 
 
@@ -748,6 +757,11 @@ const FC_LABELS = ["2016Q1", "2016Q2", "2016Q3", "2016Q4", "2017Q1", "2017Q2", "
 const FC_FCF = [5.214, 6.984, 7.291, 6.335, 7.04, 4.572, 6.334, 5.961, 4.343, 4.655, 7.928, 5.906, 7.362, 6.501, 8.734, 8.375, 5.446, 8.602, 11.597, 17.198, 13.347, 16.394, 18.72, 18.551, 15.32, 12.594, 16.077, 16.019, 17.22, 21.778, 22.601, 7.896, 16.836, 13.454, 17.637, 24.837, 18.953, 5.301, 24.461, 24.551, 10.116, -5.855];
 const FC_CAPEX = [2.444, 2.136, 2.554, 3.078, 2.508, 2.831, 3.538, 4.307, 7.299, 5.477, 5.282, 7.081, 4.638, 6.126, 6.732, 6.052, 6.005, 5.391, 5.406, 5.479, 5.942, 5.496, 6.819, 6.383, 9.786, 6.828, 7.276, 7.595, 6.289, 6.888, 8.055, 11.019, 12.012, 13.186, 13.061, 14.276, 17.197, 22.446, 23.953, 27.851, 35.674, 44.924];
 
+const OCF_NI_PCT = [245, 168, 116, 137, 186, 143, 130, 150, 155, 147, 163, 163, 185, 293, 156, 159, 162, 121, 153, 138, 125, 125];
+const OCF_ANNUAL = [1.0, 2.5, 3.6, 5.8, 7.9, 9.3, 11.1, 14.6, 16.6, 18.7, 23.0, 26.6, 36.0, 37.1, 48.0, 54.5, 65.1, 91.7, 91.5, 101.7, 125.3, 164.7];
+const CASH_BAL = [0.4, 3.9, 3.5, 6.1, 8.7, 10.2, 13.6, 10.0, 14.8, 18.9, 18.3, 16.5, 12.9, 10.7, 16.7, 18.5, 26.5, 20.9, 21.9, 24.0, 23.5, 30.7];
+const DEBT_BAL = [0, 0, 0, 0, 0, 0, 0, 3.0, 3.0, 3.3, 3.2, 3.2, 4.0, 4.0, 4.1, 4.7, 15.3, 15.4, 15.3, 13.0, 12.0, 49.1];
+
 var C = ['#1A73E8','#EA4335','#202124','#8AB4F8','#9467bd','#34A853','#FBBC04','#fd79a8'];
 var cr = {};
 
@@ -757,12 +771,12 @@ function showTab(id) {
   document.getElementById('sec-' + id).classList.add('active');
   document.getElementById('btn-' + id).classList.add('active');
   if (!cr[id]) { cr[id] = true;
-    var f = { overview: initOverview, core: initCore, revenue: initRevenue, returns: initReturns, growth: initGrowth, quality: initQuality, cashflow: initCashflow, quarterly: initQuarterly, mgmt: initMgmtTimeline };
+    var f = { overview: initOverview, core: initCore, revenue: initRevenue, returns: initReturns, growth: initGrowth, quality: initQuality, cashflow: initCashflow, cashqual: initCashQual, quarterly: initQuarterly, mgmt: initMgmtTimeline };
     if (f[id]) f[id]();
   }
 }
 
-['overview','core','revenue','returns','growth','quality','cashflow','quarterly','detail','mgmt'].forEach(function(id) {
+['overview','core','revenue','returns','growth','quality','cashflow','cashqual','quarterly','detail','mgmt'].forEach(function(id) {
   document.getElementById('btn-' + id).addEventListener('click', function() { showTab(id); });
 });
 
@@ -844,6 +858,28 @@ function initCashflow() {
   new Chart(document.getElementById('chart_capex_fy'), { type: 'bar',
     data: { labels: REV_Y, datasets: [{ label: '资本开支(十亿美元)', data: CAPEX_FY, backgroundColor: C[1] + '99' }] },
     options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+function initCashQual() {
+  new Chart(document.getElementById('chart_ocf_ni'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [{ label: '净现比%', data: OCF_NI_PCT, backgroundColor: OCF_NI_PCT.map(function(v) { return v >= 100 ? C[0] + '99' : C[1] + '99'; }) }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { title: { display: true, text: '%' }, grid: { color: function(ctx) { return ctx.tick.value === 100 ? '#00000055' : '#0000000d'; } } } } }
+  });
+  new Chart(document.getElementById('chart_ocf_capex_fcf'), { type: 'line',
+    data: { labels: REV_Y, datasets: [
+      { label: '经营现金流', data: OCF_ANNUAL, borderColor: C[0], tension: 0.25, pointRadius: 2, borderWidth: 2 },
+      { label: '资本开支', data: CAPEX_FY, borderColor: C[1], tension: 0.25, pointRadius: 2, borderWidth: 2 },
+      { label: '自由现金流', data: FCF_FY, borderColor: C[5], tension: 0.25, pointRadius: 2, borderWidth: 2 }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: '十亿美元' } } } }
+  });
+  new Chart(document.getElementById('chart_cash_debt'), { type: 'bar',
+    data: { labels: REV_Y, datasets: [
+      { label: '现金及等价物', data: CASH_BAL, backgroundColor: C[0] + '99' },
+      { label: '有息负债', data: DEBT_BAL, backgroundColor: C[1] + '99' }
+    ] },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: '十亿美元' } } } }
   });
 }
 
